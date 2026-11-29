@@ -1,0 +1,248 @@
+// Material button group, connected: a row of buttons that are one choice among
+// several, or several things each on or off. It is what Material now has in the
+// place of the segmented button.
+//
+// Values are read at build time from Material Design's tokens (@material/web
+// 2.5.0, tokens/versions/latest) through tokens/_material.scss: the connected
+// button group's, at the small size (the space between its buttons and its
+// three inner corners), and the filled button's own for a button that is on and
+// one that is off. What the tokens do not carry is marked where it is used.
+//
+// Each button is the browser's own control: a radio button, for one choice of a
+// set, or a checkbox, for something on or off. So the keyboard, a form and
+// assistive technology have it as one, and a view hears it as one, by its
+// `input`. It is drawn as a button.
+//
+//   <div class="button-group" role="radiogroup" aria-label="Show as">
+//     <label class="button-group__button">
+//       <input type="radio" name="show-as" value="list" checked />
+//       <span>List</span>
+//     </label>
+//     <label class="button-group__button">
+//       <input type="radio" name="show-as" value="grid" />
+//       <span>Grid</span>
+//     </label>
+//   </div>
+//
+//   .button-group          the row. With radio buttons it has the radiogroup
+//                          role and a name; with checkboxes, the group role
+//   .button-group__button  a <label> that holds the control and its words, in a
+//                          <span>. It may hold an icon before them:
+//                          <svg class="icon" …>
+//
+// A button that is off has its outer corners round and its inner ones small; one
+// that is on is round all the way, in the primary color. `disabled` on the
+// control dims its button.
+//
+// Not drawn: the four other sizes, the standard button group, whose buttons
+// stand apart and widen when pressed, and a button's width changing when it is
+// chosen.
+
+@use 'sass:map';
+@use 'sass:math';
+@use '../../00-spynejs-design-system/tokens/material';
+@use 'type';
+
+$g: material.$button-group-connected;
+$b: map.get(material.$button, filled);
+$size: map.get(map.get(material.$button, sizes), sm);
+$height: map.get($g, 'container-height');
+$inner: map.get($g, 'inner-corner-corner-size');
+$inner-pressed: map.get($g, 'pressed-inner-corner-corner-size');
+// Round: half the button's height, which is what the tokens' 50% and their full
+// corner both come to on a button of this height.
+$round: math.div($height, 2);
+
+@function _layer($color, $opacity) {
+  @return color-mix(in srgb, $color math.percentage($opacity), transparent);
+}
+
+@mixin styles {
+  main#app {
+    .button-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: map.get($g, 'between-space');
+      max-inline-size: 100%;
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+
+    .button-group__button {
+      @include type.style('label-large');
+
+      --_layer: transparent;
+      --_start: #{$inner};
+      --_end: #{$inner};
+
+      position: relative;
+      display: inline-flex;
+      flex: none;
+      align-items: center;
+      justify-content: center;
+      gap: map.get($size, 'icon-label-space');
+      box-sizing: border-box;
+      min-block-size: $height;
+      margin: 0;
+      padding: 0 map.get($size, 'trailing-space') 0
+        map.get($size, 'leading-space');
+      // The corners of the side a button begins on, and of the side it ends on.
+      border-radius: var(--_start) var(--_end) var(--_end) var(--_start);
+      background-color: map.get($b, 'unselected-container-color');
+      // The state layer, drawn as the button's image, so it needs no element.
+      background-image: linear-gradient(var(--_layer), var(--_layer));
+      color: map.get($b, 'unselected-label-text-color');
+      white-space: nowrap;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      // A button's shape changes as it is chosen. 200ms is Material's short4;
+      // its own movement is a spring, which is not drawn. Chosen here.
+      transition:
+        border-radius var(--md-sys-motion-duration-short4)
+          var(--md-sys-motion-easing-standard),
+        background-color var(--md-sys-motion-duration-short4)
+          var(--md-sys-motion-easing-standard),
+        color var(--md-sys-motion-duration-short4)
+          var(--md-sys-motion-easing-standard);
+
+      &:dir(rtl) {
+        border-radius: var(--_end) var(--_start) var(--_start) var(--_end);
+      }
+
+      // The row's two ends are round.
+      &:first-child {
+        --_start: #{$round};
+      }
+
+      &:last-child {
+        --_end: #{$round};
+      }
+
+      // The control itself: over the whole button, so that a press anywhere on
+      // the button is a press on it, and not drawn as a radio button or a
+      // checkbox.
+      input:is([type='radio'], [type='checkbox']) {
+        position: absolute;
+        inset: 0;
+        inline-size: 100%;
+        block-size: 100%;
+        margin: 0;
+        border-radius: inherit;
+        background: transparent;
+        opacity: 0;
+        cursor: pointer;
+
+        &::before,
+        &::after {
+          content: none;
+        }
+      }
+
+      .icon {
+        flex: none;
+        inline-size: map.get($size, 'icon-size');
+        block-size: map.get($size, 'icon-size');
+        fill: currentColor;
+      }
+
+      @media (hover: hover) {
+        &:hover {
+          --_layer: #{_layer(
+              map.get($b, 'unselected-hovered-state-layer-color'),
+              map.get($b, 'hovered-state-layer-opacity')
+            )};
+        }
+      }
+
+      // The keyboard's focus is on the control inside: the ring is drawn round
+      // the button that holds it.
+      &:has(input:focus-visible) {
+        --_layer: #{_layer(
+            map.get($b, 'unselected-focused-state-layer-color'),
+            map.get($b, 'focused-state-layer-opacity')
+          )};
+
+        outline: 3px solid var(--md-sys-color-secondary);
+        outline-offset: 2px;
+        z-index: 1;
+      }
+
+      // Pressed, the inner corners are smaller still.
+      &:active {
+        --_layer: #{_layer(
+            map.get($b, 'unselected-pressed-state-layer-color'),
+            map.get($b, 'pressed-state-layer-opacity')
+          )};
+        --_start: #{$inner-pressed};
+        --_end: #{$inner-pressed};
+      }
+
+      &:first-child:active {
+        --_start: #{$round};
+      }
+
+      &:last-child:active {
+        --_end: #{$round};
+      }
+
+      // On: round all the way, in the primary color.
+      &:has(input:checked) {
+        --_start: #{$round};
+        --_end: #{$round};
+
+        background-color: map.get($b, 'selected-container-color');
+        color: map.get($b, 'selected-label-text-color');
+
+        @media (hover: hover) {
+          &:hover {
+            --_layer: #{_layer(
+                map.get($b, 'selected-hovered-state-layer-color'),
+                map.get($b, 'hovered-state-layer-opacity')
+              )};
+          }
+        }
+
+        &:has(input:focus-visible) {
+          --_layer: #{_layer(
+              map.get($b, 'selected-focused-state-layer-color'),
+              map.get($b, 'focused-state-layer-opacity')
+            )};
+        }
+
+        &:active {
+          --_layer: #{_layer(
+              map.get($b, 'selected-pressed-state-layer-color'),
+              map.get($b, 'pressed-state-layer-opacity')
+            )};
+        }
+      }
+
+      // Not to be used: dimmed, and it takes no press.
+      &:has(input:disabled) {
+        --_layer: transparent;
+
+        background-color: _layer(
+          map.get($b, 'disabled-container-color'),
+          map.get($b, 'disabled-container-opacity')
+        );
+        color: _layer(
+          map.get($b, 'disabled-label-text-color'),
+          map.get($b, 'disabled-label-text-opacity')
+        );
+        cursor: default;
+
+        input {
+          cursor: default;
+        }
+      }
+    }
+
+    // Reduced motion: a button's shape and color change at once.
+    @media (prefers-reduced-motion: reduce) {
+      .button-group__button {
+        transition: none;
+      }
+    }
+  }
+}

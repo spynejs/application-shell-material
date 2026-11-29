@@ -25,16 +25,17 @@ export class PageLeaveTraits extends SpyneTrait {
    * If the move began on one of this page's cards, the card is marked. When
    * the move is a container transform, the marked card is the shape that
    * grows into the next page (material/_motion.scss). The route payload
-   * carries the link that was followed; looking for it among this page's own
-   * cards keeps the mark inside this page.
+   * carries the link that was followed. It is the link itself that is asked
+   * whether it is a card of this page: most pages have no card, and the view's
+   * own selector says so in the console each time it finds none.
    */
   static pageLeave$MarkFollowedCard(followed) {
-    const card = this.props
-      .el$('a.page-card')
-      .els.find((el) => el === followed);
+    const isOwnCard =
+      followed?.matches?.('a.page-card') === true &&
+      this.props.el.contains(followed);
 
-    if (card !== undefined) {
-      card.classList.add('is-container-origin');
+    if (isOwnCard) {
+      followed.classList.add('is-container-origin');
     }
   }
 }

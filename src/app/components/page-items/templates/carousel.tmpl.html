@@ -1,0 +1,31 @@
+<div class="carousel">
+  <header class="carousel__header">
+    <h2 class="carousel__title">{{title}}</h2>
+    <label class="chip chip--filter carousel__show-all">
+      <input type="checkbox" />
+      <span>{{showAll}}</span>
+    </label>
+  </header>
+  <div
+    class="carousel__scroller"
+    tabindex="0"
+    role="region"
+    aria-label="{{attrLabel}}"
+  >
+    <ul class="carousel__items">
+      {{#items}}
+      <li class="carousel__item">
+        <figure>
+          <img
+            class="carousel__image"
+            src="{{attrImageSrc}}"
+            alt="{{attrImageAlt}}"
+            loading="lazy"
+          />
+          <figcaption class="carousel__label">{{label}}</figcaption>
+        </figure>
+      </li>
+      {{/items}}
+    </ul>
+  </div>
+</div>

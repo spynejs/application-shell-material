@@ -1,0 +1,32 @@
+<div
+  class="material-search__scrim"
+  aria-hidden="true"
+  data-material-search="close"
+></div>
+<div class="material-search__container">
+  <div class="material-search__header">
+    <button
+      type="button"
+      class="icon-button"
+      aria-label="{{attrCloseLabel}}"
+      data-material-search="close"
+    >
+      <svg class="icon" viewBox="0 -960 960 960" aria-hidden="true">
+        <path d="{{attrCloseIconPath}}" />
+      </svg>
+    </button>
+    <input
+      class="material-search__input"
+      type="search"
+      name="q"
+      autocomplete="off"
+      autocapitalize="off"
+      spellcheck="false"
+      enterkeyhint="search"
+      aria-label="{{attrLabel}}"
+      placeholder="{{attrPlaceholder}}"
+      data-material-search="query"
+    />
+  </div>
+  <div class="material-search__results"></div>
+</div>

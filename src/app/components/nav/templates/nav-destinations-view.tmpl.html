@@ -15,7 +15,10 @@
     <svg class="icon nav-destination__icon nav-destination__icon--selected" viewBox="0 -960 960 960" aria-hidden="true">
       <path d="{{attrIconPathFilled}}" />
     </svg>
+    <!-- Where the destination's page asks for a badge (navBadge): a dot or a count, over the icon. -->
+    {{#badge}}<span class="{{attrClass}}" aria-hidden="true">{{value}}</span>{{/badge}}
   </span>
   <span class="nav-destination__label">{{label}}</span>
+  {{#badge}}<span class="badge__words">{{words}}</span>{{/badge}}
 </a>
 {{/}}

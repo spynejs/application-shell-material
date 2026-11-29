@@ -41,7 +41,8 @@ export class PageReturnTraits extends SpyneTrait {
    */
   static pageReturn$AskForCollapse() {
     const { pageMoveId, transition, from, phase } = this.props.pageMove ?? {};
-    const isBeginningBackward = phase === 'leaving' && transition === 'backward';
+    const isBeginningBackward =
+      phase === 'leaving' && transition === 'backward';
 
     if (!isBeginningBackward || this.props.returnMoveId === pageMoveId) {
       return;
@@ -64,13 +65,13 @@ export class PageReturnTraits extends SpyneTrait {
     );
   }
 
-  // A card says where it leads, in its dataset.
+  // A card says where it leads, in its dataset. The cards are asked of the
+  // element itself: a page may have none, and the view's own selector says so
+  // in the console each time it finds none.
   static pageReturn$CardFor({ pageId, topicId } = {}) {
-    return this.props
-      .el$('a.page-card')
-      .els.find(
-        (el) => el.dataset.pageId === pageId && el.dataset.topicId === topicId,
-      );
+    return [...this.props.el.querySelectorAll('a.page-card')].find(
+      (el) => el.dataset.pageId === pageId && el.dataset.topicId === topicId,
+    );
   }
 
   // The pages have changed places: the card is brought to the middle of the

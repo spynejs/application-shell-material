@@ -1,0 +1,422 @@
+// Material search: the button that opens it, and the search view.
+//
+// Values are read at build time from Material Design's search view and search bar
+// tokens (@material/web 2.5.0, tokens/versions/latest) through
+// tokens/_material.scss. The sizes the tokens do not carry are from
+// m3.material.io (Search, specs), and are marked where they are used, as is what
+// neither carries.
+//
+// The markup is three views: #material-search-host, an empty region that is
+// always there; dialog.material-search, added when the search channel shows it
+// and gone when the channel hides it; and .material-search__found inside it, what
+// one search found, which takes itself away when the next arrives. Nothing here
+// decides when; that is the channel (channels/channel-material-search.js).
+//
+// The search view is the browser's own <dialog>, opened as a modal: the browser
+// draws it over everything else, keeps the focus inside and closes the page
+// behind. The element is the whole window, with nothing of its own to see: it
+// holds the room round the view, a press on which closes it, and the container
+// that is the view a visitor sees.
+//
+//   under 600px     the view fills the window: Material's full-screen search view
+//   from 600px up   it stands under the app bar, in the middle: the docked one
+//
+// The field is the browser's own <input type="search">. It is not a text field
+// as the rest of the app's are (_text-fields.scss): it has no outline and no
+// label, and what marks it is where the cursor is.
+//
+//   .search-bar     Material's search bar: a <button> in a page that looks like
+//                   the field and opens the search view when it is pressed. It
+//                   says so in `data-material-search="open"`, and holds an icon
+//                   and, in .search-bar__words, the words of an empty field.
+//
+// Not drawn: Material's own mark that clears the field (a browser that has one
+// of its own shows it), the avatar and the icons a search bar can hold at its
+// end, suggestions before anything is typed, and the view growing out of what
+// opened it.
+
+@use 'sass:map';
+@use 'sass:math';
+@use '../../00-spynejs-design-system/tokens/material';
+@use 'type';
+
+$t: material.$search-view;
+$bar: material.$search-bar;
+// Material's specs: a docked view is 360px wide at least and 720px at most, and
+// 240px tall at least and two thirds of the window at most.
+$docked-min-width: 360px;
+$docked-max-width: 720px;
+$docked-min-height: 240px;
+// The space kept clear round a docked view, and over it: it stands just under a
+// 64px app bar. Chosen here.
+$from-edge: 24px;
+$under-bar: 72px;
+// The room a scrollbar takes at the side of the page: what the window is wider
+// than the page by. And the same taken back, for a margin or an inset.
+$scrollbar-room: calc(100vw - 100%);
+$scrollbar-room-back: calc(100% - 100vw);
+// The header's spaces: 4px at each end, which with the icon button's own 8px
+// puts its icon 16px from the edge, the tokens' leading space; and 4px between
+// the button and the field (the bar's `contained-icon-label-gap`).
+$header-end: 4px;
+// A result's spaces: 16px at each side, which are the view's own leading and
+// trailing space, and 12px over and under its words. The second is chosen here.
+$result-block: 12px;
+
+@function _layer($color, $opacity) {
+  @return color-mix(in srgb, $color math.percentage($opacity), transparent);
+}
+
+@mixin styles {
+  // The page behind an open search view does not scroll, as behind a dialog
+  // (_dialog.scss).
+  html:has(.material-search[open]) {
+    overflow: hidden;
+  }
+
+  main#app {
+    // ---- The button that opens it, at the end of the app bar ----
+    //
+    // The header lays out a title and a navigation, one at each end. With a third
+    // thing in it, the navigation is pushed to the far end by its own margin, and
+    // the button stands 4px after it, as the links stand from each other.
+    header#site-header:has(.material-search-button) .site-nav {
+      margin-inline-start: auto;
+    }
+
+    .material-search-button {
+      flex: none;
+      // The header keeps 1rem between its parts.
+      margin-inline-start: calc(4px - 1rem);
+    }
+
+    // ---- The search view ----
+    .material-search {
+      position: fixed;
+      // The window's whole width, and not the page's: the Shell keeps a
+      // scrollbar's room at the side of the page (core/_reset.scss), and a view
+      // that fills the window covers that too. Which side that room is on is
+      // the browser's to say, and it does not go by the page's direction; so
+      // the view reaches that far past the page on both sides, and on one of
+      // them it is outside the window. What it holds is laid out in the page's
+      // width, by its padding.
+      inset-block: 0;
+      inset-inline: $scrollbar-room-back;
+      box-sizing: border-box;
+      inline-size: auto;
+      block-size: 100%;
+      max-inline-size: none;
+      max-block-size: none;
+      margin: 0;
+      padding-block: 0;
+      padding-inline: $scrollbar-room;
+      border: 0;
+      background: transparent;
+      color: map.get($t, 'header-input-text-color');
+      overflow: hidden;
+
+      // Only while it is open: closed, the browser does not show it.
+      &[open] {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      // The browser's own backdrop is not used: the room round the view is an
+      // element, so that a press on it is heard as any press is.
+      &::backdrop {
+        background: transparent;
+      }
+    }
+
+    .material-search__scrim {
+      position: absolute;
+      inset: 0;
+      background: map.get(material.$scrim, 'container-color');
+      opacity: map.get(material.$scrim, 'container-opacity');
+      animation: material-search-scrim 150ms linear backwards;
+    }
+
+    .material-search__container {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-sizing: border-box;
+      // Under 600px it fills the window: it reaches over the scrollbar's room
+      // as the view does, and keeps what it holds inside the page.
+      inline-size: calc(100% + 2 * #{$scrollbar-room});
+      block-size: 100%;
+      margin-inline: $scrollbar-room-back;
+      padding-inline: $scrollbar-room;
+      border-radius: map.get($t, 'full-screen-container-shape');
+      background: map.get($t, 'container-color');
+      overflow: hidden;
+      animation: material-search-in var(--md-sys-motion-duration-short4)
+        var(--md-sys-motion-easing-emphasized-decelerate) backwards;
+    }
+
+    .material-search__header {
+      display: flex;
+      flex: none;
+      align-items: center;
+      gap: map.get($bar, 'contained-icon-label-gap');
+      box-sizing: border-box;
+      block-size: map.get($t, 'full-screen-header-container-height');
+      padding-inline: $header-end map.get($t, 'trailing-space');
+      // The line under the header.
+      border-block-end: 1px solid map.get($t, 'divider-color');
+
+      .icon-button {
+        flex: none;
+        color: map.get($t, 'header-leading-icon-color');
+      }
+    }
+
+    // The field. The selector outweighs the text field's own, in every state.
+    dialog.material-search input.material-search__input {
+      &,
+      &:hover,
+      &:focus {
+        @include type.style('body-large');
+
+        flex: 1;
+        inline-size: auto;
+        min-inline-size: 0;
+        min-block-size: 0;
+        block-size: 100%;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        outline: 0;
+        background: transparent;
+        box-shadow: none;
+        color: map.get($t, 'header-input-text-color');
+        caret-color: var(--md-sys-color-primary);
+      }
+
+      &::placeholder {
+        color: map.get($t, 'header-supporting-text-color');
+        opacity: 1;
+      }
+    }
+
+    // What was found. The list scrolls where it is taller than the view; the
+    // header stays.
+    .material-search__results {
+      flex: 1;
+      min-block-size: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+
+    .material-search__status {
+      @include type.style('body-large');
+
+      margin: 0;
+      padding: $result-block map.get($t, 'leading-space');
+      color: map.get($t, 'header-supporting-text-color');
+      overflow-wrap: anywhere;
+    }
+
+    // Said to assistive technology and not seen: how many were found, since the
+    // pages found are in front of a visitor who sees.
+    .material-search__status--unseen {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      margin: -1px;
+      padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .material-search__list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+
+      > li {
+        margin: 0;
+        padding: 0;
+      }
+    }
+
+    .material-search__result {
+      --_layer: transparent;
+
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      box-sizing: border-box;
+      padding: $result-block map.get($t, 'trailing-space') $result-block
+        map.get($t, 'leading-space');
+      // The state layer, drawn as the link's image, so it needs no element.
+      background-image: linear-gradient(var(--_layer), var(--_layer));
+      color: map.get($t, 'header-input-text-color');
+      text-decoration: none;
+      -webkit-tap-highlight-color: transparent;
+
+      @media (hover: hover) {
+        &:hover {
+          --_layer: #{_layer(
+              map.get($bar, 'hover-state-layer-color'),
+              map.get($bar, 'hover-state-layer-opacity')
+            )};
+        }
+      }
+
+      // The keyboard's focus: Material's ring, inside the row's edge.
+      &:focus-visible {
+        outline: map.get($bar, 'focus-indicator-thickness') solid
+          map.get($bar, 'focus-indicator-color');
+        outline-offset: calc(
+          -1 * #{map.get($bar, 'focus-indicator-thickness')}
+        );
+      }
+
+      &:active {
+        --_layer: #{_layer(
+            map.get($bar, 'pressed-state-layer-color'),
+            map.get($bar, 'pressed-state-layer-opacity')
+          )};
+      }
+    }
+
+    .material-search__result-title {
+      @include type.style('body-large');
+
+      color: map.get($t, 'header-input-text-color');
+    }
+
+    .material-search__result-text {
+      @include type.style('body-medium');
+
+      color: map.get($t, 'header-supporting-text-color');
+      overflow-wrap: anywhere;
+    }
+
+    // ---- The search bar: the field as it stands in a page ----
+    //
+    // A button that looks like a field: a press on it opens the search view,
+    // where the typing is done. It is as wide as what holds it, up to the docked
+    // view's own greatest width.
+    .search-bar {
+      --_layer: transparent;
+
+      @include type.style('body-large');
+
+      display: flex;
+      align-items: center;
+      gap: map.get($bar, 'leading-icon-leading-icon-label-space');
+      box-sizing: border-box;
+      inline-size: min(#{$docked-max-width}, 100%);
+      block-size: map.get($bar, 'container-height');
+      margin: 0;
+      padding-inline: map.get($bar, 'leading-space')
+        map.get($bar, 'trailing-space');
+      border: 0;
+      border-radius: map.get($bar, 'container-shape');
+      background-color: map.get($bar, 'container-color');
+      // The state layer, drawn as the bar's image, so it needs no element.
+      background-image: linear-gradient(var(--_layer), var(--_layer));
+      box-shadow: material.elevation-shadow(
+        map.get($bar, 'container-elevation')
+      );
+      color: map.get($bar, 'supporting-text-color');
+      text-align: start;
+      cursor: text;
+      -webkit-tap-highlight-color: transparent;
+
+      .icon {
+        flex: none;
+        inline-size: map.get($bar, 'icon-size');
+        block-size: map.get($bar, 'icon-size');
+        fill: map.get($bar, 'leading-icon-color');
+      }
+
+      @media (hover: hover) {
+        &:hover {
+          --_layer: #{_layer(
+              map.get($bar, 'hover-state-layer-color'),
+              map.get($bar, 'hover-state-layer-opacity')
+            )};
+        }
+      }
+
+      &:focus-visible {
+        outline: map.get($bar, 'focus-indicator-thickness') solid
+          map.get($bar, 'focus-indicator-color');
+        outline-offset: map.get($bar, 'focus-indicator-outline-offset');
+      }
+
+      &:active {
+        --_layer: #{_layer(
+            map.get($bar, 'pressed-state-layer-color'),
+            map.get($bar, 'pressed-state-layer-opacity')
+          )};
+      }
+    }
+
+    // Words too long for the bar are cut short, with a mark that they are.
+    .search-bar__words {
+      min-inline-size: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    // ---- From 600px: the docked view ----
+    @media (width >= 600px) {
+      .material-search[open] {
+        padding-block: $under-bar $from-edge;
+        padding-inline: calc(#{$scrollbar-room} + #{$from-edge});
+      }
+
+      .material-search__container {
+        inline-size: min(#{$docked-max-width}, 100%);
+        margin-inline: 0;
+        padding-inline: 0;
+        min-inline-size: min(#{$docked-min-width}, 100%);
+        block-size: auto;
+        min-block-size: $docked-min-height;
+        max-block-size: min(100%, 66.667vh);
+        border-radius: map.get($t, 'docked-container-shape');
+        box-shadow: material.elevation-shadow(
+          map.get($t, 'container-elevation')
+        );
+      }
+
+      .material-search__header {
+        block-size: map.get($t, 'docked-header-container-height');
+      }
+    }
+
+    // Reduced motion: it fades in, quickly, and does not move.
+    @media (prefers-reduced-motion: reduce) {
+      .material-search__container {
+        animation: material-search-fade var(--md-sys-motion-duration-short2)
+          linear backwards;
+      }
+    }
+  }
+
+  @keyframes material-search-scrim {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes material-search-in {
+    from {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+  }
+
+  @keyframes material-search-fade {
+    from {
+      opacity: 0;
+    }
+  }
+}

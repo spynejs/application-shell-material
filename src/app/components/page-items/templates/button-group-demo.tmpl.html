@@ -1,0 +1,57 @@
+<header class="components-demo__header">
+  <h2>{{headline}}</h2>
+  <p>{{intro}}</p>
+</header>
+
+<section class="components-demo__kind" aria-labelledby="button-group-demo-one">
+  <h3 id="button-group-demo-one">{{oneName}}</h3>
+  <p class="components-demo__note">{{oneNote}}</p>
+  <div
+    class="button-group"
+    role="radiogroup"
+    aria-labelledby="button-group-demo-one"
+  >
+    <label class="button-group__button">
+      <input
+        type="radio"
+        name="button-group-demo-way"
+        value="{{attrWayValue}}"
+        checked
+      />
+      <svg class="icon" viewBox="0 -960 960 960" aria-hidden="true">
+        <path d="{{attrIconPath}}" />
+      </svg>
+      <span>{{wayLabel}}</span>
+    </label>
+    {{#ways}}
+    <label class="button-group__button">
+      <input type="radio" name="button-group-demo-way" value="{{attrValue}}" />
+      <svg class="icon" viewBox="0 -960 960 960" aria-hidden="true">
+        <path d="{{attrIconPath}}" />
+      </svg>
+      <span>{{label}}</span>
+    </label>
+    {{/ways}}
+  </div>
+</section>
+
+<section class="components-demo__kind" aria-labelledby="button-group-demo-many">
+  <h3 id="button-group-demo-many">{{manyName}}</h3>
+  <p class="components-demo__note">{{manyNote}}</p>
+  <div
+    class="button-group"
+    role="group"
+    aria-labelledby="button-group-demo-many"
+  >
+    {{#meals}}
+    <label class="button-group__button">
+      <input type="checkbox" name="{{attrName}}" />
+      <span>{{label}}</span>
+    </label>
+    {{/meals}}
+    <label class="button-group__button">
+      <input type="checkbox" name="button-group-demo-disabled" disabled />
+      <span>{{disabled}}</span>
+    </label>
+  </div>
+</section>

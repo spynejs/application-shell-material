@@ -1,0 +1,25 @@
+<header class="components-demo__header">
+  <h2>{{headline}}</h2>
+  <p>{{intro}}</p>
+</header>
+
+<section class="components-demo__kind" aria-labelledby="search-demo-bar">
+  <h3 id="search-demo-bar">{{barName}}</h3>
+  <p class="components-demo__note">{{barNote}}</p>
+  <button
+    type="button"
+    class="search-bar"
+    aria-haspopup="dialog"
+    data-material-search="open"
+  >
+    <svg class="icon" viewBox="0 -960 960 960" aria-hidden="true">
+      <path d="{{attrIconPath}}" />
+    </svg>
+    <span class="search-bar__words">{{placeholder}}</span>
+  </button>
+</section>
+
+<section class="components-demo__kind" aria-labelledby="search-demo-view">
+  <h3 id="search-demo-view">{{viewName}}</h3>
+  <p class="components-demo__note">{{viewNote}}</p>
+</section>

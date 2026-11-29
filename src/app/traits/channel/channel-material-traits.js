@@ -123,7 +123,7 @@ export class ChannelMaterialTraits extends SpyneTrait {
       .pipe(
         filter((p) => p.action === 'CHANNEL_MATERIAL_SNACKBAR_SHOW_EVENT'),
         switchMap((p) =>
-          timer(this.props.snackbarDuration).pipe(
+          timer(this.channelMaterial$SnackbarDurationFor(p.payload)).pipe(
             map(() => p.payload.snackbarId),
           ),
         ),
@@ -167,20 +167,72 @@ export class ChannelMaterialTraits extends SpyneTrait {
     this.sendChannelPayload(action, { pageMoveId, transition, byLink });
   }
 
-  // A view asked for a snackbar (sendInfoToChannel with the REQUEST action).
+  /**
+   * A view asked for a snackbar (sendInfoToChannel with the REQUEST action).
+   *
+   * One asked for with `actionLabel` has an action, a button with those words.
+   * The channel keeps the asking view's `name` for it, to say when the button
+   * is pressed. A snackbar with no action is shown as it always was: what is
+   * sent of it has no `actionLabel` at all.
+   */
   static channelMaterial$OnSnackbarRequest(e) {
-    const { message } = e.payload;
+    const { message, actionLabel = '', name = '' } = e.payload;
+    const hasAction = typeof actionLabel === 'string' && actionLabel !== '';
 
     this.props.snackbarId += 1;
 
     const { snackbarId } = this.props;
     const action = 'CHANNEL_MATERIAL_SNACKBAR_SHOW_EVENT';
 
-    this.sendChannelPayload(action, { snackbarId, message });
+    // A newer snackbar takes the place of the one showing, and of its action.
+    this.props.snackbar = hasAction ? { snackbarId, name } : null;
+    this.sendChannelPayload(
+      action,
+      hasAction
+        ? { snackbarId, message, actionLabel }
+        : { snackbarId, message },
+    );
+  }
+
+  // How long a snackbar stays: longer where it has an action to press.
+  static channelMaterial$SnackbarDurationFor({ actionLabel }) {
+    return actionLabel === undefined
+      ? this.props.snackbarDuration
+      : this.props.snackbarActionDuration;
+  }
+
+  /**
+   * The action of a snackbar was pressed. Only the one that is showing has an
+   * action: its asking view hears it by the `name` it gave, and the snackbar
+   * goes.
+   */
+  static channelMaterial$OnSnackbarActionRequest(e) {
+    const { snackbar } = this.props;
+
+    if (
+      snackbar === null ||
+      snackbar.snackbarId !== Number(e.payload.snackbarId)
+    ) {
+      return;
+    }
+
+    this.props.snackbar = null;
+    this.sendChannelPayload('CHANNEL_MATERIAL_SNACKBAR_ACTION_EVENT', {
+      ...snackbar,
+    });
+    this.sendChannelPayload('CHANNEL_MATERIAL_SNACKBAR_HIDE_EVENT', {
+      snackbarId: snackbar.snackbarId,
+    });
   }
 
   static channelMaterial$OnSnackbarTimeUp(snackbarId) {
     const action = 'CHANNEL_MATERIAL_SNACKBAR_HIDE_EVENT';
+
+    // Its time is up: its action can no longer be pressed.
+    if (this.props.snackbar?.snackbarId === snackbarId) {
+      this.props.snackbar = null;
+    }
+
     this.sendChannelPayload(action, { snackbarId });
   }
 

@@ -42,6 +42,7 @@ export class FormContactUsView extends ViewStream {
 
   onRendered() {
     this.contactUs$AddOptions();
+    this.contactUs$AddDateFields();
     this.contactUs$FillSliders();
   }
 }

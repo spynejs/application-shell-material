@@ -7,6 +7,7 @@ import { SpyneApp, ChannelFetch, SpyneAppProperties } from 'spyne';
 // channels
 import { ChannelMaterial } from 'channels/channel-material';
 import { ChannelMaterialPages } from 'channels/channel-material-pages';
+import { ChannelMaterialSearch } from 'channels/channel-material-search';
 import { ChannelMenuDrawer } from 'channels/channel-menu-drawer';
 import { ChannelApp } from 'channels/channel-app.js';
 import { ChannelLocalStorage } from 'channels/channel-local-storage.js';
@@ -79,6 +80,7 @@ const config = {
               'card-b': 'card-b',
               'card-c': 'card-c',
               blocks: 'blocks',
+              components: 'components',
             },
           },
 
@@ -98,6 +100,7 @@ SpyneApp.registerChannel(new ChannelApp());
 SpyneApp.registerChannel(new ChannelLocalStorage());
 SpyneApp.registerChannel(new ChannelMaterial());
 SpyneApp.registerChannel(new ChannelMaterialPages());
+SpyneApp.registerChannel(new ChannelMaterialSearch());
 SpyneApp.registerChannel(new ChannelMenuDrawer());
 
 const registerCmsChannels = () => {

@@ -254,6 +254,13 @@
         aria-labelledby="{{attrId}}-label"
       ></div>
       {{/controlRadioGroup}}
+      {{#controlDatePicker}}
+      <!--
+        The date field's region. The field is a view of its own, with its
+        calendar, put in once the form has rendered (contactUs$AddDateFields).
+      -->
+      <div class="date-field__region" id="{{attrId}}-region"></div>
+      {{/controlDatePicker}}
       {{#iconTrailing}}
       <svg
         class="icon contact-us__field-icon contact-us__field-icon--trailing"

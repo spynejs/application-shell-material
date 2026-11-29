@@ -8,6 +8,7 @@ import { routeCallsToAction } from 'traits/utils/call-to-action-routes.js';
 import { navDestinations } from 'traits/utils/nav-icons.js';
 import { fabOf } from 'traits/utils/fab.js';
 import { footerLinksOf } from 'traits/utils/footer-links.js';
+import { searchOf } from 'traits/utils/search.js';
 
 export class AppStatusTraits extends SpyneTrait {
   constructor(context) {
@@ -52,6 +53,9 @@ export class AppStatusTraits extends SpyneTrait {
         this.props.data,
         AppStatusTraits.appStatus$HrefOf,
       ),
+      // The words search uses, where the model asks for search: the header then
+      // has the button that opens it. null where it asks for none.
+      search: searchOf(this.props.data),
       // The words of the link that skips to the content, where the model gives
       // any; the link has words of its own.
       skipLink,

@@ -3,9 +3,12 @@ import { MaterialMenuTraits } from 'traits/material/material-menu-traits.js';
 import { DialogMenuDemoTraits } from 'traits/page/dialog-menu-demo-traits.js';
 
 /**
- * The page item that shows a dialog and a menu at work, and how a view of your
- * own uses each. It is the plain view with three things added:
+ * The page item that shows a dialog, a menu and a snackbar with an action at
+ * work, and how a view of your own uses each. It is the plain view with four
+ * things added:
  *
+ * - it asks for a snackbar with an action, on the Material channel, and hears
+ *   there that the action was pressed, by the name it gave;
  * - it asks for a dialog, with a request on the Material channel, and hears the
  *   answer there by the name it gave its question;
  * - it keeps each of its menus beside the button that opens it
@@ -40,6 +43,12 @@ export class DialogMenuDemoView extends ViewStream {
       [
         'CHANNEL_MATERIAL_DIALOG_ANSWER_EVENT',
         'dialogMenuDemo$OnAnswer',
+        ownAnswer,
+      ],
+      // The action of a snackbar comes back with the name it was asked for by.
+      [
+        'CHANNEL_MATERIAL_SNACKBAR_ACTION_EVENT',
+        'dialogMenuDemo$OnSnackbarAction',
         ownAnswer,
       ],
     ];

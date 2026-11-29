@@ -198,6 +198,37 @@
 @use '@material/web/tokens/versions/latest/sass/md-comp-menu' as latest-menu;
 @use '@material/web/tokens/versions/latest/sass/md-comp-menu-meta' as
   latest-menu-meta;
+@use '@material/web/tokens/versions/latest/sass/md-comp-badge' as latest-badge;
+@use '@material/web/tokens/versions/latest/sass/md-comp-badge-meta' as
+  latest-badge-meta;
+@use '@material/web/tokens/versions/latest/sass/md-comp-search-bar' as
+  latest-search-bar;
+@use '@material/web/tokens/versions/latest/sass/md-comp-search-bar-meta' as
+  latest-search-bar-meta;
+@use '@material/web/tokens/versions/latest/sass/md-comp-search-view' as
+  latest-search-view;
+@use '@material/web/tokens/versions/latest/sass/md-comp-search-view-meta' as
+  latest-search-view-meta;
+@use '@material/web/tokens/versions/latest/sass/md-comp-sheet-bottom' as
+  latest-sheet-bottom;
+@use '@material/web/tokens/versions/latest/sass/md-comp-sheet-bottom-meta' as
+  latest-sheet-bottom-meta;
+@use '@material/web/tokens/versions/latest/sass/md-comp-sheet-side' as
+  latest-sheet-side;
+@use '@material/web/tokens/versions/latest/sass/md-comp-sheet-side-meta' as
+  latest-sheet-side-meta;
+@use '@material/web/tokens/versions/latest/sass/md-comp-carousel-item' as
+  latest-carousel-item;
+@use '@material/web/tokens/versions/latest/sass/md-comp-carousel-item-meta' as
+  latest-carousel-item-meta;
+@use '@material/web/tokens/versions/latest/sass/md-comp-date-picker-docked' as
+  latest-date-picker-docked;
+@use '@material/web/tokens/versions/latest/sass/md-comp-date-picker-docked-meta'
+  as latest-date-picker-docked-meta;
+@use '@material/web/tokens/versions/latest/sass/md-comp-button-group-connected-small'
+  as latest-button-group-connected;
+@use '@material/web/tokens/versions/latest/sass/md-comp-button-group-connected-small-meta'
+  as latest-button-group-connected-meta;
 @use '@material/web/tokens/versions/latest/sass/md-comp-scrim-meta' as
   latest-scrim-meta;
 @use '@material/web/tokens/versions/latest/sass/md-ref-typeface' as
@@ -727,6 +758,91 @@ $dialog: _component(
 $menu: _component(
   meta.module-variables(latest-menu),
   meta.module-variables(latest-menu-meta)
+);
+
+// The badge: a dot, or a count, on a destination or an icon. The set gives the
+// two sizes (a 6px dot, and 16px tall where it holds a number), the container's
+// color and corner, and the color and type of the number, part by part (each from
+// label-small). It gives no place: where a badge stands on what holds it is in
+// the stylesheet that draws one.
+$badge: _component(
+  meta.module-variables(latest-badge),
+  meta.module-variables(latest-badge-meta)
+);
+
+// Search. The view is what opens to be typed in: its container's color, its
+// elevation, its two corners (none where it fills the window, extra-large where
+// it is docked), the two heights of its header, the divider under the header, and
+// the colors and type of what is typed and of the words shown before anything is
+// (each from body-large). The bar is the field as it stands in a page before it
+// is pressed: its height, its corner, its colors and its spaces.
+//
+// The avatar a bar can hold and the bar's movement into the view are in the sets
+// and are not drawn.
+$search-view: _component(
+  meta.module-variables(latest-search-view),
+  meta.module-variables(latest-search-view-meta)
+);
+
+$search-bar: _component(
+  meta.module-variables(latest-search-bar),
+  meta.module-variables(latest-search-bar-meta)
+);
+
+// The sheets: a surface that comes in from an edge of the window. The bottom
+// sheet's set gives its container's color, its top corners and its elevation; the
+// side sheet's gives the modal container's color, its corners on the side it
+// comes from, its elevation, its width, the color and type of its headline (each
+// from title-large) and the color of its divider. A corner is given as four
+// lengths, for a page that runs from the left: the stylesheet takes the one
+// length and puts it on the sides that follow the page's direction.
+//
+// The drag handle, the standard sheets that stand beside a page's content, and
+// the detached side sheet are in the sets and are not drawn.
+$sheet-bottom: _component(
+  meta.module-variables(latest-sheet-bottom),
+  meta.module-variables(latest-sheet-bottom-meta)
+);
+
+$sheet-side: _component(
+  meta.module-variables(latest-sheet-side),
+  meta.module-variables(latest-sheet-side-meta)
+);
+
+// The carousel's item: its container's color and corner, its focus indicator,
+// and the state layer and outline of an item that takes a press. The set has
+// nothing for the carousel itself: its spaces are in Material's specs, and the
+// stylesheet that draws one says them.
+$carousel-item: _component(
+  meta.module-variables(latest-carousel-item),
+  meta.module-variables(latest-carousel-item-meta)
+);
+
+// The docked date picker: the calendar that opens under a date field. Its
+// container's size, color, corner and elevation; its header's height; a day's
+// cell and the round layer inside it, with the colors of a day at rest, of
+// today and of the day chosen, and each one's state layers; the type of a day's
+// number and of the days of the week (each from body-large); and the button a
+// month or a year is chosen with (its height, its corner, its colors and its
+// type, from label-large).
+//
+// The list a month or a year is chosen from is in the set and is not drawn: the
+// browser's own select opens the device's.
+$date-picker: _component(
+  meta.module-variables(latest-date-picker-docked),
+  meta.module-variables(latest-date-picker-docked-meta)
+);
+
+// The connected button group, at the small size: the space between its buttons,
+// its height, and a button's inner corner at rest, pressed and chosen. A button's
+// colors are not here: they are the filled button's own, for a button that is on
+// and one that is off (`$button`, `filled`).
+//
+// The four other sizes and the standard button group are in the package and are
+// not read: the template draws the one.
+$button-group-connected: _component(
+  meta.module-variables(latest-button-group-connected),
+  meta.module-variables(latest-button-group-connected-meta)
 );
 
 // The scrim behind a modal surface: the `scrim` colour role and its opacity.

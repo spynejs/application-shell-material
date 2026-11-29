@@ -19,6 +19,22 @@ import { ChannelMaterialTraits } from 'traits/channel/channel-material-traits.js
 //   CHANNEL_MATERIAL_SNACKBAR_SHOW_EVENT  out: { snackbarId, message }
 //   CHANNEL_MATERIAL_SNACKBAR_HIDE_EVENT  out, when its time is up: { snackbarId }
 //
+// A snackbar may have one action, such as "Undo": a button at its end. The view
+// that asks gives the button's words and its own word for the snackbar, and
+// hears by that word that the button was pressed:
+//
+//   CHANNEL_MATERIAL_SNACKBAR_REQUEST         in: { message, actionLabel, name }
+//   CHANNEL_MATERIAL_SNACKBAR_SHOW_EVENT      out: { snackbarId, message,
+//                                             actionLabel }
+//   CHANNEL_MATERIAL_SNACKBAR_ACTION_REQUEST  in, from the snackbar itself:
+//                                             { snackbarId }
+//   CHANNEL_MATERIAL_SNACKBAR_ACTION_EVENT    out: { snackbarId, name }
+//
+// A press on the action hides the snackbar. One with an action stays longer than
+// one without, so that there is time to press it. Only the snackbar that is
+// showing has an action to press: one that has gone, or been replaced by a newer
+// one, is not answered.
+//
 // And it is where a view asks a visitor a question that must be answered, in
 // Material's dialog, and hears the answer:
 //
@@ -55,7 +71,8 @@ import { ChannelMaterialTraits } from 'traits/channel/channel-material-traits.js
 //
 // It keeps a little state: whether the page is scrolled, so that it reports the
 // change and not every scroll; the number of the latest snackbar, of the latest
-// dialog and of the latest move; the dialog that is open, if one is; and the route
+// dialog and of the latest move; the snackbar that is showing, where it has an
+// action; the dialog that is open, if one is; and the route
 // the visitor is on, so that a move can say where it is from. It does not
 // replay: its actions are moments, and a moment replayed to a late subscriber would
 // be acted on twice.
@@ -68,6 +85,12 @@ export class ChannelMaterial extends Channel {
     this.props.snackbarId = 0;
     // How long a snackbar stays. Material: 4 to 10 seconds for one with no action.
     this.props.snackbarDuration = 5000;
+    // And how long one with an action stays: the longest Material gives, so that
+    // there is time to read it and to press.
+    this.props.snackbarActionDuration = 10000;
+    // The snackbar that is showing, where it has an action: { snackbarId, name }.
+    // null: none is showing, or the one that is has no action.
+    this.props.snackbar = null;
     this.props.dialogId = 0;
     // The dialog that is open: { dialogId, name }. None is, until one is asked for.
     this.props.dialog = null;
@@ -98,6 +121,11 @@ export class ChannelMaterial extends Channel {
       ],
       'CHANNEL_MATERIAL_SNACKBAR_SHOW_EVENT',
       'CHANNEL_MATERIAL_SNACKBAR_HIDE_EVENT',
+      [
+        'CHANNEL_MATERIAL_SNACKBAR_ACTION_REQUEST',
+        'channelMaterial$OnSnackbarActionRequest',
+      ],
+      'CHANNEL_MATERIAL_SNACKBAR_ACTION_EVENT',
       ['CHANNEL_MATERIAL_DIALOG_REQUEST', 'channelMaterial$OnDialogRequest'],
       'CHANNEL_MATERIAL_DIALOG_SHOW_EVENT',
       [

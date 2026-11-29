@@ -1,0 +1,369 @@
+// Material date field and docked date picker: a field that shows a date, and the
+// calendar that opens under it to choose one.
+//
+// Values are read at build time from Material Design's docked date picker tokens
+// (@material/web 2.5.0, tokens/versions/latest) through tokens/_material.scss.
+// What the tokens do not carry is marked where it is used.
+//
+// The markup is one view, .date-field, put inside an element of the class
+// `contact-us__field` after the field's label
+// (components/material/material-date-field-view.js):
+//
+//   .date-field           the control
+//   .date-field__input    the field. A text field as every other is
+//                         (_text-fields.scss), which shows the date in words
+//   .date-field__button   the icon button at the field's end, which opens the
+//                         calendar
+//   .date-picker          the calendar: the browser's own popover
+//   .date-picker__header  its two selects, for the month and the year, and its
+//                         two arrows, a month back and a month on
+//   .date-picker__days    the grid: six weeks of seven days, each a <button>
+//   .date-picker__day     a day. With aria-current="date" it is today, with
+//                         aria-pressed="true" it is the day chosen, and
+//                         `disabled` it cannot be chosen
+//   .date-picker__actions the button that clears the field
+//
+// Where the calendar stands is said by its view, in the same custom properties a
+// menu's view says a menu's in (traits/material/material-menu-traits.js), and as
+// for a menu it is not shown until that is said (`is-placed`). Where there is
+// room for it neither under its field nor over it, its view says nothing, and it
+// stands in the middle of the window.
+//
+// The two selects are the browser's own, so the list each opens is the device's.
+//
+// Not drawn: Material's own menus for the month and the year, the days of the
+// months before and after, a range of dates, and the modal date picker, which
+// Material uses in a small window; this one is used at every width.
+
+@use 'sass:map';
+@use 'sass:math';
+@use '../../00-spynejs-design-system/tokens/material';
+@use 'type';
+
+$t: material.$date-picker;
+$field: material.$outlined-text-field;
+$field-height: map.get($field, 'container-height');
+$cell: map.get($t, 'date-container-width');
+$layer: map.get($t, 'date-state-layer-width');
+// The space at each side of the grid: with it, seven cells are the container's
+// own width.
+$side: math.div(map.get($t, 'container-width') - 7 * $cell, 2);
+// What is kept between the calendar and the window's edge, as for a menu.
+$from-edge: 8px;
+// The field's button is a 40px icon button, its icon 12px from the field's edge:
+// Material's place for a field's trailing icon (_field-extras.scss).
+$button: 40px;
+$button-from-edge: 4px;
+// How long an open calendar waits to be placed before it is shown where it is,
+// as for a menu.
+$wait-to-be-placed: 300ms;
+// The arrow of the month's and the year's select: the select's own drawing
+// (_select.scss), two halves 5px wide, here 8px from the end of a button 40px
+// tall.
+$select-arrow: 5px;
+$select-arrow-end: 8px;
+$select-arrow-top: math.div(
+  map.get($t, 'menu-button-container-height') - $select-arrow,
+  2
+);
+$select-arrow-room: $select-arrow-end + 2 * $select-arrow + 6px;
+
+@function _layer($color, $opacity) {
+  @return color-mix(in srgb, $color math.percentage($opacity), transparent);
+}
+
+@mixin styles {
+  main#app {
+    .date-field {
+      position: relative;
+    }
+
+    // The field makes room for its button.
+    .date-field__input {
+      padding-inline-end: $button + 2 * $button-from-edge + 4px;
+      cursor: pointer;
+    }
+
+    // A date field's label is always risen, as a date's is: the field holds
+    // more than one control, and one of them always holds something. So the
+    // words of an empty field are shown, where a text field's wait for its
+    // label to rise (_text-fields.scss).
+    .contact-us__field .date-field input.date-field__input::placeholder {
+      color: map.get($field, 'input-text-placeholder-color');
+    }
+
+    .date-field__button {
+      position: absolute;
+      inset-block-start: math.div($field-height - $button, 2);
+      inset-inline-end: $button-from-edge;
+    }
+
+    .date-picker {
+      position: var(--menu-position, fixed);
+      inset: var(--menu-top, 0) var(--menu-right, 0) var(--menu-bottom, 0)
+        var(--menu-left, 0);
+      box-sizing: border-box;
+      // No wider than the page, less what is kept clear at each side. The
+      // page's width, and not the window's: a scrollbar's room at the side of
+      // the page is not the calendar's to stand in.
+      inline-size: min(
+        #{map.get($t, 'container-width')},
+        calc(100% - #{2 * $from-edge})
+      );
+      block-size: fit-content;
+      max-block-size: var(--menu-room, calc(100% - #{2 * $from-edge}));
+      margin: auto;
+      padding: 0 0 $from-edge;
+      border: 0;
+      border-radius: map.get($t, 'container-shape');
+      background: map.get($t, 'container-color');
+      box-shadow: material.elevation-shadow(map.get($t, 'container-elevation'));
+      color: map.get($t, 'date-unselected-label-text-color');
+      overflow: hidden auto;
+
+      // Only while it is open: closed, the browser does not show it. And not
+      // seen while it waits for its view to say where it stands.
+      &:popover-open {
+        display: flex;
+        flex-direction: column;
+        animation: material-date-picker-unplaced $wait-to-be-placed step-end;
+      }
+
+      &.is-placed:popover-open {
+        animation: material-date-picker-in var(--md-sys-motion-duration-short2)
+          linear backwards;
+      }
+    }
+
+    .date-picker__header {
+      display: flex;
+      flex: none;
+      align-items: center;
+      gap: 4px;
+      box-sizing: border-box;
+      block-size: map.get($t, 'header-height');
+      padding-inline: $side 4px;
+    }
+
+    // The month and the year: the browser's own select, drawn as Material's
+    // menu button and not as a field. The selector outweighs the text field's
+    // own, in every state.
+    div.date-picker select.date-picker__select {
+      &,
+      &:hover,
+      &:focus {
+        @include type.style('label-large');
+
+        inline-size: auto;
+        min-inline-size: 0;
+        min-block-size: map.get($t, 'menu-button-container-height');
+        block-size: map.get($t, 'menu-button-container-height');
+        margin: 0;
+        // Room at its end for the select's own arrow, which is drawn by the
+        // select's styles and put here in the middle of this height.
+        padding: 0 $select-arrow-room 0 8px;
+        border: 0;
+        border-radius: map.get($t, 'menu-button-container-shape');
+        outline: 0;
+        background-color: transparent;
+        background-position:
+          right #{$select-arrow-end + $select-arrow} top $select-arrow-top,
+          right $select-arrow-end top $select-arrow-top;
+        box-shadow: none;
+        color: map.get($t, 'menu-button-label-text-color');
+        cursor: pointer;
+
+        &:dir(rtl) {
+          padding: 0 8px 0 $select-arrow-room;
+          background-position:
+            left $select-arrow-end top $select-arrow-top,
+            left #{$select-arrow-end + $select-arrow} top $select-arrow-top;
+        }
+      }
+
+      @media (hover: hover) {
+        &:hover {
+          background-color: _layer(
+            map.get($t, 'menu-button-hover-state-layer-color'),
+            map.get($t, 'menu-button-hover-state-layer-opacity')
+          );
+        }
+      }
+
+      &:focus-visible {
+        background-color: _layer(
+          map.get($t, 'menu-button-focus-state-layer-color'),
+          map.get($t, 'menu-button-focus-state-layer-opacity')
+        );
+        outline: 3px solid var(--md-sys-color-secondary);
+        outline-offset: 2px;
+      }
+    }
+
+    // The year keeps what room is left after it, so the two arrows are at the
+    // far end.
+    div.date-picker select.date-picker__year {
+      margin-inline-end: auto;
+    }
+
+    // One drawing serves both arrows: the one that goes back is turned round.
+    // In a page that runs from the right, back is the other way, and it is the
+    // one that goes on that is turned.
+    .date-picker__previous:dir(ltr) .icon,
+    .date-picker__next:dir(rtl) .icon {
+      transform: scaleX(-1);
+    }
+
+    .date-picker__weekdays,
+    .date-picker__days {
+      display: grid;
+      flex: none;
+      grid-template-columns: repeat(7, 1fr);
+      padding-inline: $side;
+    }
+
+    .date-picker__weekdays {
+      @include type.style('body-large');
+
+      color: map.get($t, 'weekdays-label-text-color');
+
+      > span {
+        display: grid;
+        place-items: center;
+        block-size: $cell;
+      }
+    }
+
+    // A day: a cell as wide as a seventh of the grid, with a round layer of
+    // 40px in its middle that carries its states.
+    .date-picker__day {
+      @include type.style('body-large');
+
+      --_layer: transparent;
+      --_fill: transparent;
+      --_line: transparent;
+
+      display: grid;
+      place-items: center;
+      box-sizing: border-box;
+      inline-size: 100%;
+      block-size: $cell;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background:
+        radial-gradient(
+          circle closest-side,
+          var(--_layer) calc(#{math.div($layer, 2)} - 0.5px),
+          transparent #{math.div($layer, 2)}
+        ),
+        radial-gradient(
+          circle closest-side,
+          var(--_fill)
+            calc(
+              #{math.div($layer, 2)} -
+                #{map.get($t, 'date-today-container-outline-width')} - 0.5px
+            ),
+          var(--_line)
+            calc(
+              #{math.div($layer, 2)} -
+                #{map.get($t, 'date-today-container-outline-width')}
+            ),
+          var(--_line) calc(#{math.div($layer, 2)} - 0.5px),
+          transparent #{math.div($layer, 2)}
+        );
+      color: map.get($t, 'date-unselected-label-text-color');
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+
+      // A cell outside the month keeps its place and is not there.
+      &[hidden] {
+        display: grid;
+        visibility: hidden;
+      }
+
+      @media (hover: hover) {
+        &:hover {
+          --_layer: #{_layer(
+              map.get($t, 'date-unselected-hover-state-layer-color'),
+              map.get($t, 'date-hover-state-layer-opacity')
+            )};
+        }
+      }
+
+      &:focus-visible {
+        --_layer: #{_layer(
+            map.get($t, 'date-unselected-focus-state-layer-color'),
+            map.get($t, 'date-focus-state-layer-opacity')
+          )};
+
+        outline: 3px solid var(--md-sys-color-secondary);
+        outline-offset: -6px;
+        border-radius: 50%;
+      }
+
+      &:active {
+        --_layer: #{_layer(
+            map.get($t, 'date-unselected-pressed-state-layer-color'),
+            map.get($t, 'date-pressed-state-layer-opacity')
+          )};
+      }
+
+      // Today: a line round it, and its number in the same color.
+      &[aria-current='date'] {
+        --_line: #{map.get($t, 'date-today-container-outline-color')};
+
+        color: map.get($t, 'date-today-label-text-color');
+      }
+
+      // The day chosen: filled.
+      &[aria-pressed='true'] {
+        --_fill: #{map.get($t, 'date-selected-container-color')};
+        --_line: #{map.get($t, 'date-selected-container-color')};
+
+        color: map.get($t, 'date-selected-label-text-color');
+
+        @media (hover: hover) {
+          &:hover {
+            --_layer: #{_layer(
+                map.get($t, 'date-selected-hover-state-layer-color'),
+                map.get($t, 'date-hover-state-layer-opacity')
+              )};
+          }
+        }
+      }
+
+      // A day that cannot be chosen: its number dimmed, as Material dims a day
+      // outside the month.
+      &:disabled {
+        --_layer: transparent;
+
+        color: _layer(
+          map.get($t, 'date-unselected-outside-month-label-text-color'),
+          map.get($t, 'date-unselected-outside-month-label-text-opacity')
+        );
+        cursor: default;
+      }
+    }
+
+    .date-picker__actions {
+      display: flex;
+      flex: none;
+      justify-content: flex-end;
+      padding: 0 12px 4px;
+    }
+  }
+
+  @keyframes material-date-picker-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  // Held at its start for all of its time: not seen, and then seen.
+  @keyframes material-date-picker-unplaced {
+    from {
+      visibility: hidden;
+    }
+  }
+}

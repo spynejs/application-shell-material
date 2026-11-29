@@ -1,4 +1,5 @@
 import { hasIcon, iconPath, iconPathFilled } from 'traits/utils/icons.js';
+import { badgeOf } from 'traits/utils/badge.js';
 
 /**
  * The icon a destination shows in a navigation bar or rail.
@@ -84,7 +85,9 @@ export const navLabel = (link, page) => {
 
 /**
  * The destinations of a navigation bar or rail: the app's top-level links, each
- * with its `label`, its icon's name and the icon's two shapes.
+ * with its `label`, its icon's name and the icon's two shapes; and its `badge`,
+ * where its page asks for one with `navBadge` (traits/utils/badge.js). A
+ * destination whose page asks for none has no `badge` key at all.
  *
  * `links` are all of the route channel's; only those of the first level are
  * destinations. `pages` are the model's top-level pages.
@@ -93,10 +96,13 @@ export const navDestinations = (links = [], pages = []) =>
   withNavIcons(
     links.filter((link) => link?.navLevel === 1),
     pages,
-  ).map((link) => ({
-    ...link,
-    label: navLabel(
-      link,
-      pages.find((page) => page?.pageId === link.pageId),
-    ),
-  }));
+  ).map((link) => {
+    const page = pages.find((entry) => entry?.pageId === link.pageId);
+    const badge = badgeOf(page?.navBadge, page?.navBadgeLabel);
+
+    return {
+      ...link,
+      label: navLabel(link, page),
+      ...(badge === undefined ? {} : { badge }),
+    };
+  });

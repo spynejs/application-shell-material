@@ -8,9 +8,13 @@
 // (elements/_buttons.scss, ui/menu-drawer.scss).
 @use 'accordion';
 @use 'app-bar';
+@use 'badge';
+@use 'button-group';
 @use 'cards';
+@use 'carousel';
 @use 'checkbox';
 @use 'chips';
+@use 'date-picker';
 @use 'dialog';
 @use 'fab';
 @use 'field-extras';
@@ -28,8 +32,10 @@
 @use 'progress';
 @use 'radio';
 @use 'ripple';
+@use 'search';
 @use 'select';
 @use 'selection';
+@use 'sheet';
 @use 'skip-link';
 @use 'slider';
 @use 'snackbar';
@@ -87,9 +93,27 @@
   // and a menu's item draws its own focus indicator.
   @include dialog.styles;
   @include menu.styles;
+  // After the text fields, the icon button and the header's own styles: its
+  // field undoes a text field's outline, and its button stands in the header.
+  @include search.styles;
+  // After the buttons' own styles, the selection controls and the icon button:
+  // a sheet holds them.
+  @include sheet.styles;
+  // After the chips: its "Show all" is a filter chip.
+  @include carousel.styles;
+  // After the text fields, the select and the icon button: its field is a text
+  // field, its month and its year undo a select's field, and its buttons are
+  // icon buttons.
+  @include date-picker.styles;
+  // After the checkbox and the radio button: a button of a group is one of
+  // them, and takes the drawing of one off the control inside it.
+  @include button-group.styles;
   // After the footer's own styles, the FAB and focus: the footer's links make it
   // as tall as what it holds, and the link that skips to the content is a button
   // that stands where it is told.
   @include footer-links.styles;
   @include skip-link.styles;
+  // After the navigation, the bar and the rail: a badge stands on a destination
+  // and in a header's link.
+  @include badge.styles;
 }

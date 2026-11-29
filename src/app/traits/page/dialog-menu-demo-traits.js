@@ -23,6 +23,8 @@ export class DialogMenuDemoTraits extends SpyneTrait {
 
     if (demo === 'ask') {
       this.dialogMenuDemo$Ask(ask);
+    } else if (demo === 'snackbar') {
+      this.dialogMenuDemo$ShowSnackbar();
     } else {
       this.dialogMenuDemo$OnItemChosen(e.srcElement.el);
     }
@@ -59,6 +61,35 @@ export class DialogMenuDemoTraits extends SpyneTrait {
     const words = this.props.data.answers[e.payload.answer];
 
     this.props.el$('.dialog-menu-demo__answer').el.textContent = words;
+  }
+
+  /**
+   * Asks for a snackbar with an action. The words are the page item's own data.
+   * The snackbar is the Material channel's to show; this view only asks, with
+   * its own word for it, and hears by that word that the action was pressed.
+   */
+  static dialogMenuDemo$ShowSnackbar() {
+    const { snackbarMessage, snackbarAction } = this.props.data;
+    const action = 'CHANNEL_MATERIAL_SNACKBAR_REQUEST';
+
+    this.props.el$('.dialog-menu-demo__undone').el.textContent =
+      this.props.data.undoneNone;
+    this.sendInfoToChannel(
+      'CHANNEL_MATERIAL',
+      {
+        message: snackbarMessage,
+        actionLabel: snackbarAction,
+        name: `${QUESTION}snackbar`,
+      },
+      action,
+    );
+  }
+
+  // The action of this view's snackbar was pressed. A real view would now put
+  // back what it took away. This one says so.
+  static dialogMenuDemo$OnSnackbarAction() {
+    this.props.el$('.dialog-menu-demo__undone').el.textContent =
+      this.props.data.undone;
   }
 
   /**

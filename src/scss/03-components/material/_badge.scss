@@ -1,0 +1,117 @@
+// Material badge: a dot, or a short count, on a destination or an icon. It says
+// that there is something new, or how many.
+//
+// Values are read at build time from Material Design's badge tokens (@material/web
+// 2.5.0, tokens/versions/latest) through tokens/_material.scss. The tokens give
+// no place for a badge; where it stands is the place the same package gives its
+// own (labs/badge/internal/_badge.scss), and is marked where it is used.
+//
+//   .badge          the small badge: a 6px dot, with no words
+//   .badge--large   beside .badge: 16px tall, holding a number or a word of four
+//                   characters at most
+//   .badged         what holds an icon and its badge, where nothing else does:
+//                   <span class="badged"><svg class="icon" …></svg>
+//                   <span class="badge badge--large" aria-hidden="true">3</span>
+//                   </span>
+//   .badge__words   words for assistive technology, which are not seen: what the
+//                   badge means, such as "3 new". A dot says nothing by itself.
+//
+// A destination of the navigation bar and the rail holds its badge in the pill
+// behind its icon (.nav-destination__indicator), and a link in the header holds
+// its own after its words; the model asks for either with `navBadge` on a
+// top-level page (traits/utils/nav-icons.js).
+//
+// A badge is not a control: it takes no press and no focus, and a press on it is
+// a press on what holds it.
+//
+// Not drawn: a badge in the navigation drawer.
+
+@use 'sass:map';
+@use '../../00-spynejs-design-system/tokens/material';
+@use 'type';
+
+$t: material.$badge;
+$dot: map.get($t, 'size');
+$large: map.get($t, 'large-size');
+// From the middle of what holds it: a dot starts 6px past the middle and a large
+// badge 2px past it. With a 24px icon in the middle, a dot is then in the icon's
+// top corner and a large badge over that corner.
+$dot-from-middle: 6px;
+$large-from-middle: 2px;
+// From the top of a 32px pill that holds a 24px icon: 4px for a dot, which is the
+// icon's own top, and 1px for a large badge. An icon held by .badged has no pill
+// round it, so the same places are 4px higher there.
+$dot-from-top: 4px;
+$large-from-top: 1px;
+$pill-over-icon: 4px;
+// The space each side of a large badge's number.
+$large-side: 4px;
+
+@mixin styles {
+  main#app {
+    .badge {
+      position: absolute;
+      inset-block-start: $dot-from-top;
+      inset-inline-start: calc(50% + #{$dot-from-middle});
+      box-sizing: border-box;
+      inline-size: $dot;
+      block-size: $dot;
+      border-radius: map.get($t, 'shape');
+      background: map.get($t, 'color');
+      pointer-events: none;
+    }
+
+    .badge--large {
+      @include type.style('label-small');
+
+      inset-block-start: $large-from-top;
+      inset-inline-start: calc(50% + #{$large-from-middle});
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      inline-size: auto;
+      min-inline-size: $large;
+      block-size: $large;
+      padding: 0 $large-side;
+      border-radius: map.get($t, 'large-shape');
+      background: map.get($t, 'large-color');
+      color: map.get($t, 'large-label-text-color');
+      white-space: nowrap;
+    }
+
+    // An icon and its badge, with nothing round them.
+    .badged {
+      position: relative;
+      display: inline-flex;
+
+      > .badge {
+        inset-block-start: $dot-from-top - $pill-over-icon;
+      }
+
+      > .badge--large {
+        inset-block-start: $large-from-top - $pill-over-icon;
+      }
+    }
+
+    // A link in the header is words with no icon: its badge comes after the
+    // words, in the line, as a count does at the end of a row.
+    .site-nav a.nav > .badge {
+      position: static;
+      flex: none;
+      margin-inline-start: 6px;
+    }
+
+    // Not seen, and read by assistive technology.
+    .badge__words {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      margin: -1px;
+      padding: 0;
+      border: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+}

@@ -1,0 +1,19 @@
+<p class="{{attrStatusClass}}" role="status">{{%status%}}</p>
+<ul class="material-search__list">
+  {{#results}}
+  <li>
+    <a
+      class="material-search__result"
+      href="{{attrHref}}"
+      data-channel="ROUTE"
+      data-event-prevent-default="true"
+      data-page-id="{{attrPageId}}"
+      data-topic-id="{{attrTopicId}}"
+      data-end-route="true"
+    >
+      <span class="material-search__result-title">{{%title%}}</span>
+      <span class="material-search__result-text">{{%excerpt%}}</span>
+    </a>
+  </li>
+  {{/results}}
+</ul>

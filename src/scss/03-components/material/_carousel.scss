@@ -1,0 +1,207 @@
+// Material carousel: a row of pictures a visitor scrolls through sideways.
+//
+// Values are read at build time from Material Design's carousel item tokens
+// (@material/web 2.5.0, tokens/versions/latest) through tokens/_material.scss:
+// an item's corner and its focus indicator. The 8px between items is from
+// m3.material.io (Carousel, specs). The specs also keep 16px at each end of the
+// row, from the edge of the screen; here the row is inside a page item, whose own
+// space is that, so the first item starts where the heading does. An item's own
+// size is not Material's to give in this layout, and is chosen here.
+//
+// It is Material's uncontained layout: items of one size that run off the edge
+// of what holds them. A browser does it by itself: a row that scrolls sideways
+// and comes to rest on an item. There is no script.
+//
+//   <div class="carousel">
+//     <header class="carousel__header">
+//       <h2 class="carousel__title">From the bakery</h2>
+//       <label class="chip chip--filter carousel__show-all">
+//         <input type="checkbox" /><span>Show all</span>
+//       </label>
+//     </header>
+//     <div class="carousel__scroller" tabindex="0" role="region"
+//       aria-label="Photographs from the bakery">
+//       <ul class="carousel__items">
+//         <li class="carousel__item"><figure>
+//           <img class="carousel__image" src="…" alt="…" />
+//           <figcaption class="carousel__label">Sourdough</figcaption>
+//         </figure></li>
+//       </ul>
+//     </div>
+//   </div>
+//
+//   .carousel            the carousel: its heading, and its row
+//   .carousel__show-all  a filter chip, which is a checkbox: while it is on,
+//                        every item is shown at once, as a grid, and nothing
+//                        scrolls sideways. Material asks for this of a carousel
+//                        in a page that scrolls: a way to see every item without
+//                        scrolling sideways. A chip with no words is not drawn.
+//   .carousel__scroller  what scrolls. The keyboard reaches it, and the arrow
+//                        keys then scroll it, so it has a role and a name.
+//   .carousel__item      one picture, with its words over its foot
+//
+// Not drawn: the multi-browse and hero layouts, in which an item changes size
+// as it moves, the full-screen layout, an item that is a link, and an item's
+// state layer, since an item here takes no press.
+
+@use 'sass:map';
+@use '../../00-spynejs-design-system/tokens/material';
+@use 'type';
+
+$t: material.$carousel-item;
+// Material's specs: 8px between items.
+$between: 8px;
+// Between the heading and the row, and between the heading and the chip. Chosen
+// here.
+$row-end: 16px;
+// An item's size. Chosen here: 196px wide in a window under 600px, so that two
+// are seen and a third begins, and 280px from there up; 220px tall.
+$item-width: 196px;
+$item-width-wide: 280px;
+$item-height: 220px;
+// The least width of an item when every one is shown, as a grid: two side by
+// side in the narrowest window.
+$grid-least: 136px;
+// The space round an item's words.
+$label-space: 16px;
+
+@mixin styles {
+  main#app {
+    .carousel {
+      display: flex;
+      flex-direction: column;
+      gap: $row-end;
+      min-inline-size: 0;
+    }
+
+    .carousel__header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: $between $row-end;
+    }
+
+    .carousel__title {
+      margin: 0;
+    }
+
+    // A chip with no words: a carousel whose data gives none has no chip. The
+    // rule reads the chip in a build. In the app run for development the CMS
+    // puts its own element in an empty one, so the chip is there to be filled.
+    .carousel__show-all:has(> span:empty) {
+      display: none;
+    }
+
+    .carousel__scroller {
+      // It runs to the edges of what holds it, and an item that is partly out
+      // of it is cut straight, as at the edge of a screen.
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      // It always comes to rest on an item. With that an arrow key moves it one
+      // item on; with the looser kind a small move by the keyboard is taken back
+      // to where it began.
+      scroll-snap-type: inline mandatory;
+      // A thin bar under the row for a pointer, which has no other way to
+      // scroll sideways; a finger needs none.
+      scrollbar-width: thin;
+
+      @media (hover: none) {
+        scrollbar-width: none;
+      }
+
+      &:focus-visible {
+        outline: map.get($t, 'focus-indicator-thickness') solid
+          map.get($t, 'focus-indicator-color');
+        outline-offset: map.get($t, 'focus-indicator-outline-offset');
+      }
+    }
+
+    .carousel__items {
+      display: flex;
+      gap: $between;
+      inline-size: max-content;
+      margin: 0;
+      padding: 0 0 $between;
+      list-style: none;
+    }
+
+    .carousel__item {
+      position: relative;
+      flex: none;
+      inline-size: $item-width;
+      block-size: $item-height;
+      margin: 0;
+      padding: 0;
+      border-radius: map.get($t, 'container-shape');
+      background: map.get($t, 'container-color');
+      overflow: hidden;
+      scroll-snap-align: start;
+
+      figure {
+        position: relative;
+        inline-size: 100%;
+        block-size: 100%;
+        margin: 0;
+      }
+    }
+
+    .carousel__image {
+      display: block;
+      inline-size: 100%;
+      block-size: 100%;
+      object-fit: cover;
+    }
+
+    // An item's words, over the foot of its picture. They are white over a
+    // shade of the scrim color in both schemes: a picture is not a surface, and
+    // has no role of its own to read a color from. Chosen here.
+    .carousel__label {
+      @include type.style('title-medium');
+
+      position: absolute;
+      inset: auto 0 0;
+      padding: (2 * $label-space) $label-space $label-space;
+      background: linear-gradient(
+        to top,
+        color-mix(in srgb, var(--md-sys-color-scrim) 64%, transparent),
+        transparent
+      );
+      color: #fff;
+      overflow-wrap: anywhere;
+
+      // No words, no shade.
+      &:empty {
+        display: none;
+      }
+    }
+
+    @media (width >= 600px) {
+      .carousel__item {
+        inline-size: $item-width-wide;
+      }
+    }
+
+    // Show all: every item at once, as a grid, and nothing scrolls sideways.
+    .carousel:has(.carousel__show-all input:checked) {
+      .carousel__scroller {
+        overflow-x: visible;
+        scroll-snap-type: none;
+      }
+
+      .carousel__items {
+        display: grid;
+        grid-template-columns: repeat(
+          auto-fill,
+          minmax(min(#{$grid-least}, 100%), 1fr)
+        );
+        inline-size: auto;
+        padding: 0;
+      }
+
+      .carousel__item {
+        inline-size: auto;
+      }
+    }
+  }
+}

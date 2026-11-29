@@ -1,1 +1,10 @@
 <p class="material-snackbar__text">{{message}}</p>
+{{#action}}
+<button
+  type="button"
+  class="material-snackbar__action"
+  data-snackbar-id="{{attrSnackbarId}}"
+>
+  <span>{{label}}</span>
+</button>
+{{/action}}

@@ -1,0 +1,275 @@
+// Material sheets: the bottom sheet and the side sheet, each as a modal.
+//
+// Values are read at build time from Material Design's bottom sheet, side sheet
+// and scrim tokens (@material/web 2.5.0, tokens/versions/latest) through
+// tokens/_material.scss. The sizes and spaces the tokens do not carry are from
+// m3.material.io (Bottom sheets and Side sheets, specs) or chosen here, and each
+// is marked where it is used.
+//
+// A sheet is the browser's own <dialog>, written in the template of the view
+// that holds it and opened as a modal by that view
+// (traits/material/material-sheet-traits.js). The browser draws it over
+// everything else, keeps the focus inside, closes the page behind, and closes it
+// on Escape. Here the element is the whole window, with nothing of its own to
+// see: it holds the scrim, a press on which closes the sheet, and the container
+// that is the sheet a visitor sees.
+//
+//   <dialog class="sheet sheet--bottom" id="share" aria-labelledby="share-title">
+//     <div class="sheet__scrim" aria-hidden="true" data-sheet="share"
+//       data-sheet-action="close"></div>
+//     <div class="sheet__container">
+//       <h2 class="sheet__headline" id="share-title">Share this page</h2>
+//       <div class="sheet__content"> … </div>
+//     </div>
+//   </dialog>
+//
+//   .sheet             the sheet: a <dialog> with an id and a name
+//   .sheet--bottom     beside .sheet: it comes up from the foot of the window
+//   .sheet--side       beside .sheet: it comes in from the far side, as tall as
+//                      the window
+//   .sheet__scrim      the dimmed page behind it. It is marked to close the sheet
+//   .sheet__container  the surface
+//   .sheet__header     a row at the top of a side sheet: its headline, and at the
+//                      far end a button that closes it
+//   .sheet__headline   the sheet's name
+//   .sheet__content    what it holds. It scrolls where there is more than fits;
+//                      the header and the actions stay
+//   .sheet__actions    a row of buttons at the foot of a side sheet, over a line
+//
+// Not drawn: the drag handle and dragging a sheet to a size, the standard sheets
+// that stand beside a page's content without closing it, the detached side
+// sheet, and a sheet moving as it leaves.
+
+@use 'sass:list';
+@use 'sass:map';
+@use '../../00-spynejs-design-system/tokens/material';
+@use 'type';
+
+$bottom: material.$sheet-bottom;
+$side: material.$sheet-side;
+// A corner is given as four lengths for a page that runs from the left; the
+// first is the one that is not zero.
+$bottom-corner: list.nth(map.get($bottom, 'docked-container-shape'), 1);
+$side-corner: list.nth(map.get($side, 'docked-modal-container-shape'), 1);
+// Material's specs: a bottom sheet is 640px wide at most, and a side sheet 400px.
+$bottom-max-width: 640px;
+$side-max-width: 400px;
+// What stays of the page: 56px over a bottom sheet at its tallest and beside a
+// side sheet in a narrow window, so that there is always some of the scrim to
+// press. Chosen here, as is the 24px round a sheet's content, which is the
+// dialog's own.
+$kept-clear: 56px;
+// The room a scrollbar takes at the side of the page, and the same taken back
+// (_search.scss).
+$scrollbar-room: calc(100vw - 100%);
+$scrollbar-room-back: calc(100% - 100vw);
+$space: 24px;
+$under-headline: 16px;
+$between-actions: 8px;
+
+@mixin styles {
+  // The page behind an open sheet does not scroll, as behind a dialog
+  // (_dialog.scss).
+  html:has(dialog.sheet[open]) {
+    overflow: hidden;
+  }
+
+  main#app {
+    .sheet {
+      position: fixed;
+      // The window's whole width, and not the page's: past the page by a
+      // scrollbar's room on both sides, with what it holds laid out in the
+      // page's width (_search.scss says why).
+      inset-block: 0;
+      inset-inline: $scrollbar-room-back;
+      box-sizing: border-box;
+      inline-size: auto;
+      block-size: 100%;
+      max-inline-size: none;
+      max-block-size: none;
+      margin: 0;
+      padding-block: 0;
+      padding-inline: $scrollbar-room;
+      border: 0;
+      background: transparent;
+      color: var(--md-sys-color-on-surface);
+      overflow: hidden;
+
+      // Only while it is open: closed, the browser does not show it.
+      &[open] {
+        display: flex;
+      }
+
+      // The browser's own backdrop is not used: the scrim is an element, so that
+      // a press on it is heard as any press is.
+      &::backdrop {
+        background: transparent;
+      }
+    }
+
+    .sheet--bottom[open] {
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .sheet--side[open] {
+      justify-content: flex-end;
+    }
+
+    .sheet__scrim {
+      position: absolute;
+      inset: 0;
+      background: map.get(material.$scrim, 'container-color');
+      opacity: map.get(material.$scrim, 'container-opacity');
+      animation: material-sheet-scrim 150ms linear backwards;
+    }
+
+    .sheet__container {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-sizing: border-box;
+    }
+
+    .sheet--bottom > .sheet__container {
+      inline-size: min(#{$bottom-max-width}, 100%);
+      max-block-size: calc(100% - #{$kept-clear});
+      padding: $space;
+      border-start-start-radius: $bottom-corner;
+      border-start-end-radius: $bottom-corner;
+      background: map.get($bottom, 'docked-container-color');
+      box-shadow: material.elevation-shadow(
+        map.get($bottom, 'docked-modal-container-elevation')
+      );
+      // It comes up from the foot of the window. 300ms is Material's medium2;
+      // the specs give no number for a sheet on the web. Chosen here.
+      animation: material-sheet-up var(--md-sys-motion-duration-medium2)
+        var(--md-sys-motion-easing-emphasized-decelerate) backwards;
+    }
+
+    .sheet--side > .sheet__container {
+      // Its far edge is the window's. Where the scrollbar's room is on that
+      // side it reaches over it, and where it is not, that much of it is
+      // outside the window; what it holds stays inside the page either way.
+      inline-size: calc(
+        min(#{$side-max-width}, calc(100% - #{$kept-clear})) +
+          #{$scrollbar-room}
+      );
+      min-inline-size: calc(
+        min(
+            #{map.get($side, 'docked-container-width')},
+            calc(100% - #{$kept-clear})
+          ) +
+          #{$scrollbar-room}
+      );
+      block-size: 100%;
+      margin-inline-end: $scrollbar-room-back;
+      padding-inline-end: $scrollbar-room;
+      border-start-start-radius: $side-corner;
+      border-end-start-radius: $side-corner;
+      background: map.get($side, 'docked-modal-container-color');
+      box-shadow: material.elevation-shadow(
+        map.get($side, 'docked-modal-container-elevation')
+      );
+      animation: material-sheet-in var(--md-sys-motion-duration-medium2)
+        var(--md-sys-motion-easing-emphasized-decelerate) backwards;
+    }
+
+    // In a page that runs from the right the far side is the left one, and the
+    // sheet comes in from there.
+    .sheet--side:dir(rtl) > .sheet__container {
+      animation-name: material-sheet-in-from-left;
+    }
+
+    .sheet__header {
+      display: flex;
+      flex: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: $under-headline;
+      // 12px at the far end: with the icon button's own 8px its icon is 24px
+      // from the edge, as the headline is from the other.
+      padding: $under-headline 12px $under-headline $space;
+
+      .sheet__headline {
+        margin: 0;
+      }
+    }
+
+    .sheet__headline {
+      @include type.style('title-large');
+
+      flex: none;
+      min-inline-size: 0;
+      margin: 0 0 $under-headline;
+      color: map.get($side, 'docked-headline-color');
+    }
+
+    .sheet__content {
+      flex: 1 1 auto;
+      min-block-size: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+
+      > :first-child {
+        margin-block-start: 0;
+      }
+
+      > :last-child {
+        margin-block-end: 0;
+      }
+    }
+
+    .sheet--side .sheet__content {
+      padding: 0 $space $space;
+    }
+
+    // The buttons at the foot of a side sheet, over a line.
+    .sheet__actions {
+      display: flex;
+      flex: none;
+      flex-wrap: wrap;
+      gap: $between-actions;
+      padding: $under-headline $space $space;
+      border-block-start: 1px solid map.get($side, 'docked-divider-color');
+    }
+
+    // Reduced motion: a sheet fades in, quickly, and does not move.
+    @media (prefers-reduced-motion: reduce) {
+      .sheet > .sheet__container {
+        animation: material-sheet-fade var(--md-sys-motion-duration-short2)
+          linear backwards;
+      }
+    }
+  }
+
+  @keyframes material-sheet-scrim {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes material-sheet-up {
+    from {
+      transform: translateY(100%);
+    }
+  }
+
+  @keyframes material-sheet-in {
+    from {
+      transform: translateX(100%);
+    }
+  }
+
+  @keyframes material-sheet-in-from-left {
+    from {
+      transform: translateX(-100%);
+    }
+  }
+
+  @keyframes material-sheet-fade {
+    from {
+      opacity: 0;
+    }
+  }
+}

@@ -1,0 +1,86 @@
+<input
+  class="date-field__input"
+  id="{{attrId}}"
+  type="text"
+  inputmode="none"
+  autocomplete="off"
+  placeholder="{{attrPlaceholder}}"
+  value="{{attrShown}}"
+  aria-haspopup="dialog"
+  aria-describedby="{{attrId}}-error {{attrId}}-support"
+  data-date-press="open"
+  data-event-prevent-default="true"
+/>
+<input
+  class="date-field__value"
+  type="hidden"
+  name="{{attrName}}"
+  value="{{attrValue}}"
+/>
+<button
+  type="button"
+  class="icon-button date-field__button"
+  aria-label="{{attrOpenLabel}}"
+  popovertarget="{{attrPickerId}}"
+>
+  <svg class="icon" viewBox="0 -960 960 960" aria-hidden="true">
+    <path d="{{attrCalendarIconPath}}" />
+  </svg>
+</button>
+<div
+  class="date-picker"
+  id="{{attrPickerId}}"
+  role="dialog"
+  aria-label="{{attrOpenLabel}}"
+  popover
+>
+  <div class="date-picker__header">
+    <select
+      class="date-picker__select date-picker__month"
+      aria-label="{{attrMonthLabel}}"
+      data-date-pick="month"
+    >
+      {{#months}}<option value="{{attrValue}}">{{%label%}}</option>{{/months}}
+    </select>
+    <select
+      class="date-picker__select date-picker__year"
+      aria-label="{{attrYearLabel}}"
+      data-date-pick="year"
+    >
+      {{#years}}<option value="{{attrValue}}">{{%label%}}</option>{{/years}}
+    </select>
+    <button
+      type="button"
+      class="icon-button date-picker__previous"
+      aria-label="{{attrPreviousLabel}}"
+      data-date-press="month"
+      data-by="-1"
+    >
+      <svg class="icon" viewBox="0 -960 960 960" aria-hidden="true">
+        <path d="{{attrChevronPath}}" />
+      </svg>
+    </button>
+    <button
+      type="button"
+      class="icon-button date-picker__next"
+      aria-label="{{attrNextLabel}}"
+      data-date-press="month"
+      data-by="1"
+    >
+      <svg class="icon" viewBox="0 -960 960 960" aria-hidden="true">
+        <path d="{{attrChevronPath}}" />
+      </svg>
+    </button>
+  </div>
+  <div class="date-picker__weekdays" aria-hidden="true">
+    {{#weekdays}}<span title="{{attrLong}}">{{%narrow%}}</span>{{/weekdays}}
+  </div>
+  <div class="date-picker__days">
+    {{#cells}}<button type="button" class="date-picker__day" data-date-press="day" data-date="" data-cell="{{attrIndex}}" hidden></button>{{/cells}}
+  </div>
+  <div class="date-picker__actions">
+    <button type="button" class="btn btn-text" data-date-press="clear">
+      <span>{{clearLabel}}</span>
+    </button>
+  </div>
+</div>

@@ -10,6 +10,7 @@
 // when its time is up. Nothing here decides when; that is the channel.
 
 @use 'sass:map';
+@use 'sass:math';
 @use '../../00-spynejs-design-system/tokens/material';
 
 $t: material.$snackbar;
@@ -66,6 +67,76 @@ $t: material.$snackbar;
     // Reduced motion: Material asks for "subtle fades instead of intense sliding
     // or scaling animations" (Transitions, applying transitions). The snackbar
     // does not expand; it fades in, quickly (100ms, the short2 duration).
+    // The action: one button at the snackbar's end, in the color the snackbar's
+    // own surface gives a thing to press. With it, the space at that end is the
+    // button's own.
+    .material-snackbar:has(.material-snackbar__action) {
+      padding-block: 6px;
+      padding-inline-end: 8px;
+    }
+
+    .material-snackbar__action {
+      --_layer: transparent;
+
+      flex: none;
+      box-sizing: border-box;
+      // 36px tall, which with 6px over and under is the snackbar's 48px; 8px
+      // from the words, and 12px at each side of its own. Material's specs give
+      // a snackbar's action no sizes of its own on the web: chosen here.
+      min-block-size: 36px;
+      margin: 0 0 0 8px;
+      padding: 0 12px;
+      border: 0;
+      border-radius: var(--md-sys-shape-corner-full);
+      background-color: transparent;
+      background-image: linear-gradient(var(--_layer), var(--_layer));
+      color: map.get($t, 'action-label-text-color');
+      font-family: map.get($t, 'action-label-text-font'), system-ui, sans-serif;
+      font-size: map.get($t, 'action-label-text-size');
+      line-height: map.get($t, 'action-label-text-line-height');
+      font-weight: map.get($t, 'action-label-text-weight');
+      letter-spacing: map.get($t, 'action-label-text-tracking');
+      white-space: nowrap;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+
+      &:dir(rtl) {
+        margin: 0 8px 0 0;
+      }
+
+      @media (hover: hover) {
+        &:hover {
+          --_layer: #{color-mix(
+              in srgb,
+              map.get($t, 'action-hover-state-layer-color')
+                math.percentage(map.get($t, 'action-hover-state-layer-opacity')),
+              transparent
+            )};
+        }
+      }
+
+      &:focus-visible {
+        --_layer: #{color-mix(
+            in srgb,
+            map.get($t, 'action-focus-state-layer-color')
+              math.percentage(map.get($t, 'action-focus-state-layer-opacity')),
+            transparent
+          )};
+
+        outline: 3px solid map.get($t, 'action-label-text-color');
+        outline-offset: -3px;
+      }
+
+      &:active {
+        --_layer: #{color-mix(
+            in srgb,
+            map.get($t, 'action-pressed-state-layer-color')
+              math.percentage(map.get($t, 'action-pressed-state-layer-opacity')),
+            transparent
+          )};
+      }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       .material-snackbar {
         animation: material-snackbar-fade var(--md-sys-motion-duration-short2)
