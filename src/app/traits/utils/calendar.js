@@ -45,6 +45,34 @@ export const parseIso = (iso) => {
 export const monthOf = (iso) =>
   parseIso(iso) === null ? '' : iso.trim().slice(0, 7);
 
+/**
+ * The month a calendar opens on. With a date chosen, that date's month. With
+ * none, this month; or, where no day of this month can be chosen, the nearest
+ * month that has one: the earliest day's where this month is before it, and
+ * the latest day's where this month is after it. A calendar that opened on a
+ * month with every day closed would leave a visitor to find the way out of it.
+ */
+export const openingMonth = ({
+  chosen = '',
+  today = '',
+  min = '',
+  max = '',
+}) => {
+  const now = monthOf(today);
+  const first = monthOf(min);
+  const last = monthOf(max);
+
+  if (monthOf(chosen) !== '') {
+    return monthOf(chosen);
+  }
+
+  if (first !== '' && now < first) {
+    return first;
+  }
+
+  return last !== '' && now > last ? last : now;
+};
+
 /** A month's parts, `{ year, month }`, or null where the text is not a month. */
 export const parseMonth = (text) => {
   const date = parseIso(`${typeof text === 'string' ? text.trim() : ''}-01`);

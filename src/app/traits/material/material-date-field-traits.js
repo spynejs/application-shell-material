@@ -7,8 +7,8 @@ import {
   dateWords,
   firstDayOf,
   monthCells,
-  monthOf,
   monthWords,
+  openingMonth,
   parseIso,
   parseMonth,
   shiftMonth,
@@ -206,7 +206,8 @@ export class MaterialDateFieldTraits extends SpyneTrait {
   /**
    * The calendar has opened or closed. Every view hears every popover's: only
    * this field's own is taken. Opened, it shows the month of the date chosen,
-   * or this month where none is, and is placed under its field with its start
+   * or this month where none is (or the nearest month with a day that can be
+   * chosen: utils/calendar.js, openingMonth), and is placed under its field with its start
    * on the field's start, or over it where there is no room under
    * (traits/material/material-menu-traits.js). The styles do not show it for
    * the moment it waits to be placed.
@@ -223,8 +224,10 @@ export class MaterialDateFieldTraits extends SpyneTrait {
     if (isOpen) {
       const chosen = this.props.el$('.date-field__value').el.value;
 
+      const { today, attrMin, attrMax } = this.props.data;
+
       this.materialDateField$ShowMonth(
-        monthOf(chosen) || monthOf(this.props.data.today),
+        openingMonth({ chosen, today, min: attrMin, max: attrMax }),
       );
       MaterialMenuTraits.materialMenu$Place(
         calendar,

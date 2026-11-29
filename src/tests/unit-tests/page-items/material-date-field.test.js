@@ -335,6 +335,70 @@ describe('materialDateField$ShowMonth', () => {
   });
 });
 
+describe('materialDateField$OnToggle', () => {
+  // The calendar opening, as the browser says it: the toggle of its popover.
+  const open = (f) =>
+    f.view.materialDateField$OnToggle({
+      srcElement: { el: f.q('.date-picker') },
+      event: { newState: 'open' },
+    });
+  const shown = (f) =>
+    `${f.q('.date-picker__year').value}-${f.q('.date-picker__month').value.padStart(2, '0')}`;
+  const canBePressed = (f) => f.shownDays().filter((day) => !day.disabled);
+
+  it('should open on this month where nothing is chosen', () => {
+    const f = dateField();
+
+    open(f);
+
+    expect(shown(f)).to.eq('2026-11');
+    f.remove();
+  });
+
+  it('should open on the month of the date chosen', () => {
+    const f = dateField({ attrValue: '2027-03-15' });
+
+    open(f);
+
+    expect(shown(f)).to.eq('2027-03');
+    f.remove();
+  });
+
+  it('should open on the earliest month that has a day to choose, where this month has none', () => {
+    const f = dateField({ attrMin: '2026-12-01' });
+
+    open(f);
+
+    expect(shown(f)).to.eq('2026-12');
+    expect(canBePressed(f).length).to.be.greaterThan(0);
+    f.remove();
+  });
+
+  it('should open on the latest month that has a day to choose, where this month is past it', () => {
+    const f = dateField({ attrMax: '2026-10-31' });
+
+    open(f);
+
+    expect(shown(f)).to.eq('2026-10');
+    expect(canBePressed(f).length).to.be.greaterThan(0);
+    f.remove();
+  });
+
+  it('should take only the toggle of its own calendar', () => {
+    const f = dateField({ attrMin: '2026-12-01' });
+    const other = dateField({ attrId: 'other-day' });
+
+    f.view.materialDateField$OnToggle({
+      srcElement: { el: other.q('.date-picker') },
+      event: { newState: 'open' },
+    });
+
+    expect(f.shownDays().length).to.eq(0);
+    f.remove();
+    other.remove();
+  });
+});
+
 describe('materialDateField$OnPress and $OnPick', () => {
   let f;
 

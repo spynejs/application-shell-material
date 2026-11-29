@@ -9,6 +9,7 @@ import {
   monthCells,
   monthOf,
   monthWords,
+  openingMonth,
   parseIso,
   parseMonth,
   shiftMonth,
@@ -104,6 +105,51 @@ describe('a month', () => {
     expect(weekdayOf(2026, 11, 29)).to.eq(0);
     expect(weekdayOf(2026, 11, 1)).to.eq(0);
     expect(weekdayOf(2024, 2, 29)).to.eq(4);
+  });
+});
+
+describe('openingMonth', () => {
+  const TODAY = '2026-11-29';
+
+  it('should be the month of the date chosen', () => {
+    expect(openingMonth({ chosen: '2027-03-15', today: TODAY })).to.eq(
+      '2027-03',
+    );
+    expect(
+      openingMonth({ chosen: '2026-10-02', today: TODAY, min: '2026-12-01' }),
+    ).to.eq('2026-10');
+  });
+
+  it('should be this month where no date is chosen', () => {
+    expect(openingMonth({ today: TODAY })).to.eq('2026-11');
+    expect(openingMonth({ chosen: '', today: TODAY })).to.eq('2026-11');
+    expect(openingMonth({ chosen: 'not a date', today: TODAY })).to.eq(
+      '2026-11',
+    );
+  });
+
+  it('should be this month where it has a day that can be chosen', () => {
+    expect(openingMonth({ today: TODAY, min: '2026-11-30' })).to.eq('2026-11');
+    expect(openingMonth({ today: TODAY, max: '2026-11-01' })).to.eq('2026-11');
+    expect(
+      openingMonth({ today: TODAY, min: '2026-01-01', max: '2027-12-31' }),
+    ).to.eq('2026-11');
+  });
+
+  it("should be the earliest day's month where this month is before it", () => {
+    expect(openingMonth({ today: TODAY, min: '2026-12-01' })).to.eq('2026-12');
+    expect(openingMonth({ today: TODAY, min: '2028-02-10' })).to.eq('2028-02');
+  });
+
+  it("should be the latest day's month where this month is after it", () => {
+    expect(openingMonth({ today: TODAY, max: '2026-10-31' })).to.eq('2026-10');
+    expect(openingMonth({ today: TODAY, max: '2025-06-15' })).to.eq('2025-06');
+  });
+
+  it('should take an earliest or a latest day that is not a date as none', () => {
+    expect(openingMonth({ today: TODAY, min: 'soon', max: '' })).to.eq(
+      '2026-11',
+    );
   });
 });
 
