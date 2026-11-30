@@ -23,9 +23,23 @@ starting point, see
   [`@material/web`](https://github.com/material-components/material-web) 2.5.0,
   published by Google, and emitted as `--md-sys-*` custom properties. No Material
   value is typed in by hand.
-- **Components.** Buttons (five variants, five sizes, two shapes), cards, outlined
-  text fields with a floating label and an error line, the top app bar, the modal
-  navigation drawer, and the snackbar.
+- **Components.** Each is plain markup and styles in this repository, with nothing
+  imported to draw it, and each has a page at
+  [material.spynejs.com](https://material.spynejs.com).
+  - _Actions:_ buttons (five variants, five sizes, two shapes), connected button
+    groups, icon buttons, and the floating action button.
+  - _Communication:_ badges, progress indicators (a line and a ring), the snackbar
+    with an action, and tooltips.
+  - _Containment:_ cards, the carousel, dialogs, bottom and side sheets, lists, and
+    dividers.
+  - _Navigation:_ the top app bar, the navigation bar, rail, and drawer, tabs, and
+    search.
+  - _Selection:_ checkboxes, radio buttons, switches, chips, sliders, menus, and
+    the date picker.
+  - _Text inputs:_ outlined and filled text fields with a floating label,
+    supporting text, icons, and an error line, and the select field.
+  - _Beside Material's own:_ an accordion, a table, a footer with columns of
+    links, a skip link, and 73 Material Symbols icons.
 - **Motion.** Moves between pages follow Material's transitions (top level,
   forward and backward, container transform), a press ripples from the pressed
   point, and a visitor's request for reduced motion is followed.
