@@ -28,6 +28,11 @@
     padding: 0;
 
     display: flex; /* or inline-flex, depending on desired layout */
+    // A trail too long for the window goes onto a further line between
+    // crumbs: a crumb moves down whole, with its separator, and breaks inside
+    // itself only when it alone is wider than the window.
+    flex-wrap: wrap;
+    row-gap: 4px;
 
     li {
       /* Each breadcrumb item */

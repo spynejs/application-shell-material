@@ -8,8 +8,10 @@ export class NavMenuDrawerViewTraits extends SpyneTrait {
 
   static navMenuDrawerView$SetActiveLink(e) {
     const { routeData } = e.payload;
-    const { pageId, topicId = '' } = routeData;
-    const activeSel = `a.nav[data-page-id='${pageId}'][data-topic-id='${topicId}']`;
+    // Every key of the route, so a page above a third level (/work/items)
+    // and the pages below it (/work/items/one) each match one link only.
+    const { pageId, topicId = '', optionId = '' } = routeData;
+    const activeSel = `a.nav[data-page-id='${pageId}'][data-topic-id='${topicId}'][data-option-id='${optionId}']`;
     this.props.el$('a.nav').setActiveItem('selected', activeSel);
   }
 }

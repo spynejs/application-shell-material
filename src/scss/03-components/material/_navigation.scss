@@ -317,6 +317,12 @@ $icon: material.$icon-button;
 
     .breadcrumbs .breadcrumb-item a {
       @include type.style('label-large');
+
+      // A compact window (Material's, under 600px) has less room for a trail
+      // three levels long: the crumbs step down one size.
+      @media (width < 600px) {
+        @include type.style('label-medium');
+      }
     }
   }
 }

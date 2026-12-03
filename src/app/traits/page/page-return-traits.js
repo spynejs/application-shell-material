@@ -68,9 +68,12 @@ export class PageReturnTraits extends SpyneTrait {
   // A card says where it leads, in its dataset. The cards are asked of the
   // element itself: a page may have none, and the view's own selector says so
   // in the console each time it finds none.
-  static pageReturn$CardFor({ pageId, topicId } = {}) {
+  static pageReturn$CardFor({ pageId, topicId, optionId = '' } = {}) {
     return [...this.props.el.querySelectorAll('a.page-card')].find(
-      (el) => el.dataset.pageId === pageId && el.dataset.topicId === topicId,
+      (el) =>
+        el.dataset.pageId === pageId &&
+        el.dataset.topicId === topicId &&
+        (el.dataset.optionId ?? '') === optionId,
     );
   }
 

@@ -252,3 +252,57 @@ describe('navBreadcrumbView$UpdateLink — only ancestor crumbs are live links',
     expect(page.a.dataset.channel).to.eq('ROUTE');
   });
 });
+
+describe('navBreadcrumbView$DeriveState — the same id under two pages', () => {
+  // `prints` is a sub-page of two pages, and `painting` has sub-pages of its
+  // own but no link in the list.
+  const links = [
+    {
+      pageId: 'collection',
+      topicId: '',
+      navLevel: 1,
+      title: 'COLLECTION',
+      href: '/collection',
+    },
+    {
+      pageId: 'collection',
+      topicId: 'prints',
+      navLevel: 2,
+      title: 'PRINTS',
+      href: '/collection/prints',
+    },
+    { pageId: 'shop', topicId: '', navLevel: 1, title: 'SHOP', href: '/shop' },
+    {
+      pageId: 'shop',
+      topicId: 'prints',
+      navLevel: 2,
+      title: 'PRINTS',
+      href: '/shop/prints',
+    },
+  ];
+  const topic = { bcProps: ['topicId'], navLevel: 2, navLinks: links };
+
+  it('should take the link of the page the route is under, not the first with the id', () => {
+    const onShopPrints = {
+      pathInnermost: 'topicId',
+      paths: ['pageId', 'topicId'],
+      routeData: { pageId: 'shop', topicId: 'prints' },
+    };
+
+    expect(deriveState(onShopPrints, topic).navLink.href).to.eq('/shop/prints');
+  });
+
+  it('should have no link for a level the nav links leave out', () => {
+    const onWork = {
+      pathInnermost: 'optionId',
+      paths: ['pageId', 'topicId', 'optionId'],
+      routeData: {
+        pageId: 'collection',
+        topicId: 'painting',
+        optionId: 'movement',
+      },
+    };
+
+    expect(deriveState(onWork, topic).navLink).to.be.undefined;
+  });
+});

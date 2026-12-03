@@ -26,10 +26,16 @@ export class NavBreadcrumbViewTraits extends SpyneTrait {
 
     if (!isVisible) return { isVisible, isActive, isSelected };
 
+    // The route's keys from the top down to this crumb. A link is this crumb's
+    // only when it agrees with the route on every one of them: two branches may
+    // use the same id at a level (`contact` under two pages), and a match on
+    // this level's key alone would take the first of them.
+    const ownKeys = paths.slice(0, navLevel);
+
     const navLink = navLinks.find(
       (link) =>
         link.navLevel === navLevel &&
-        bcProps.every((p) => link[p] === routeData[p]),
+        ownKeys.every((p) => link[p] === routeData[p]),
     );
 
     return { isVisible, isActive, isSelected, navLink };
@@ -40,10 +46,14 @@ export class NavBreadcrumbViewTraits extends SpyneTrait {
     const { isVisible, isActive, isSelected, navLink } =
       this.navBreadcrumbView$DeriveState(payload);
 
+    // A crumb with nothing to say is not shown: one off the route's path, or
+    // one at a level the nav links have no entry for.
+    const isShown = isVisible && navLink !== undefined;
+
     this.props.el$.setClass(
       [
         'breadcrumb-item',
-        !isVisible && 'breadcrumb-item--hidden',
+        !isShown && 'breadcrumb-item--hidden',
         isActive ? 'breadcrumb-item--active' : 'breadcrumb-item--inactive',
       ]
         .filter(Boolean)
@@ -56,10 +66,12 @@ export class NavBreadcrumbViewTraits extends SpyneTrait {
     } else {
       this.props.el.removeAttribute('aria-current');
     }
-    this.props.el.tabIndex = isSelected || !isVisible ? -1 : 0;
+    this.props.el.tabIndex = isSelected || !isShown ? -1 : 0;
 
-    if (!isVisible || navLink === undefined) {
+    // A crumb that is not shown keeps no link to follow.
+    if (!isShown) {
       this.props.link$.el.innerText = '';
+      this.props.link$.el.removeAttribute('href');
       return;
     }
 
