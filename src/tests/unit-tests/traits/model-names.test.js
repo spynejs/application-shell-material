@@ -81,6 +81,34 @@ describe("the sanitizer's rule for an id and a name", () => {
   });
 });
 
+// The reader the model is held to, shown to find a field wherever it sits. The
+// app's own model may have many fields or none (a generated site's has the
+// fields its pages ask for), so its count is not held to anything.
+describe('the reading of a model for its field names', () => {
+  it('should find a field at any depth', () => {
+    const found = namesIn({
+      content: [
+        {
+          pageItems: [
+            { props: { data: { fields: [{ attrId: 'a', attrName: 'b' }] } } },
+          ],
+        },
+        { attrId: 'c' },
+      ],
+    });
+
+    expect(found.map(({ key, value }) => `${key}=${value}`)).to.deep.eq([
+      'attrId=a',
+      'attrName=b',
+      'attrId=c',
+    ]);
+  });
+
+  it('should find none where there is none', () => {
+    expect(namesIn({ content: [{ title: 'About' }] })).to.deep.eq([]);
+  });
+});
+
 describe("the template's own model", () => {
   let names;
 
@@ -88,10 +116,6 @@ describe("the template's own model", () => {
     const response = await fetch('/src/static/data/app.model.json');
 
     names = namesIn(await response.json());
-  });
-
-  it('should have fields to read', () => {
-    expect(names.length).to.be.greaterThan(10);
   });
 
   it('should name no field what the sanitizer takes off', () => {

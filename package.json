@@ -7,6 +7,8 @@
   "scripts": {
     "start": "webpack serve --open",
     "build": "webpack --mode production --env build",
+    "build:static": "npm run build && node scripts/build-static.mjs",
+    "build:static:full": "npm run build:static && node scripts/build-static-full.mjs",
     "lint": "eslint --config eslint.config.js",
     "lint:fix": "eslint --config eslint.config.js --fix",
     "format": "prettier --write 'src/**/*.{js,css,scss,html}'",
@@ -44,6 +46,7 @@
     "globals": "^15.14.0",
     "html-loader": "^5.1.0",
     "html-webpack-plugin": "^5.6.3",
+    "jsdom": "^29.1.1",
     "mini-css-extract-plugin": "^2.9.2",
     "prettier": "^3.5.0",
     "resolve-url-loader": "^5.0.0",

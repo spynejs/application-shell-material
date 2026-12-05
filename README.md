@@ -70,6 +70,8 @@ npm start
 | --- | --- |
 | `npm start` | Development server with hot reload; debug on, with the CMS and the console |
 | `npm run build` | Production build into `dist/`; debug off, no CMS and no console |
+| `npm run build:static` | The build to deploy: the production build, and one HTML file for each page |
+| `npm run build:static:full` | Optional: draws in a browser the pages the static build reports as incomplete |
 | `npm test` | Unit tests via Web Test Runner |
 | `npm run lint` | ESLint |
 | `npm run lint:fix` | ESLint with autofix |
@@ -102,10 +104,15 @@ component code.
 
 ## Deployment
 
-The build output in `dist/` is a static single-page application. All application
-routes must resolve to `index.html`, and requests for static assets must be
-served directly. See [HOSTING.md](HOSTING.md) for platform-specific
-configuration.
+`npm run build:static` writes the site to deploy into `dist/`: the single-page
+application, and beside it one HTML file for each page with that page's own
+title, description and text, so that search engines, link previews and agents
+that do not run JavaScript read each page as its own. Set the site's address
+first, as `site.url` in `src/static/data/app.model.json`.
+
+A host must serve a page's own file where there is one, `index.html` for every
+other application route, and static assets directly. See
+[HOSTING.md](HOSTING.md) for the rule and for platform configuration.
 
 ## Images
 

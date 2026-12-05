@@ -10,3 +10,4 @@ dist/*
 src/tests/results/*
 !dist/.gitkeep
 src/scss/scripts/*
+static-report.json

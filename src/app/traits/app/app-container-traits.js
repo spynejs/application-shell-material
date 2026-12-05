@@ -12,6 +12,7 @@ import { MaterialSearchHostView } from 'components/material/material-search-host
 import { MaterialTooltipHostView } from 'components/material/material-tooltip-host-view.js';
 import { MaterialRippleNullView } from 'components/material/material-ripple-null-view.js';
 import { LocalStorageNullView } from 'components/ui-elements/null-views/local-storage-null-view.js';
+import { PageTitleNullView } from 'components/ui-elements/null-views/page-title-null-view.js';
 
 export class AppContainerTraits extends SpyneTrait {
   constructor(context) {
@@ -65,6 +66,7 @@ export class AppContainerTraits extends SpyneTrait {
     this.appendView(new MaterialFabHostView());
     this.appendView(new MaterialTooltipHostView());
     new LocalStorageNullView().appendToNull();
+    new PageTitleNullView().appendToNull();
     new MaterialRippleNullView().appendToNull();
   }
 }
