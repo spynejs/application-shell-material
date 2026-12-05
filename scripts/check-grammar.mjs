@@ -72,10 +72,23 @@ check('installed spyne satisfies frameworkCompat', compatOk === true,
 
 // 7. no stale references to the retired package name in tracked source
 const self = path.relative(root, fileURLToPath(import.meta.url));
-const tracked = execSync('git ls-files', { cwd: root, encoding: 'utf8' }).split('\n')
-  .filter((f) => /\.(js|mjs|json|md|html)$/.test(f) && !f.startsWith('node_modules/') && f !== self);
-const stale = tracked.filter((f) => /@spynejs\/kb\b/.test(read(path.join(root, f))));
-check('no @spynejs/kb references in tracked source', stale.length === 0, stale.join(', ') || `${tracked.length} files scanned`);
+// The list of tracked files comes from git. A project that is not a git
+// repository (created with --no-git, or unpacked from an archive) has none to
+// ask, so this one check is skipped rather than failing the whole run.
+let trackedFiles = null;
+try {
+  trackedFiles = execSync('git ls-files', { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).split('\n');
+} catch {
+  trackedFiles = null;
+}
+if (trackedFiles === null) {
+  check('no @spynejs/kb references in tracked source', true, 'skipped: not a git repository');
+} else {
+  const tracked = trackedFiles
+    .filter((f) => /\.(js|mjs|json|md|html)$/.test(f) && !f.startsWith('node_modules/') && f !== self);
+  const stale = tracked.filter((f) => /@spynejs\/kb\b/.test(read(path.join(root, f))));
+  check('no @spynejs/kb references in tracked source', stale.length === 0, stale.join(', ') || `${tracked.length} files scanned`);
+}
 
 // report
 let failed = 0;
