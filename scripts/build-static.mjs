@@ -506,10 +506,23 @@ const read = async (page) => {
 
 // One tag in the head: the tag already there is rewritten in its place, and a
 // tag not there is added before the head closes.
-const setTag = (html, pattern, tag) =>
-  pattern.test(html)
-    ? html.replace(pattern, () => tag)
+// A tag inside an HTML comment is not there: a template's head may keep
+// examples commented out, and a tag written into one would reach no reader.
+const COMMENT = /<!--[\s\S]*?-->/g;
+const setTag = (html, pattern, tag) => {
+  let done = false;
+  const kept = [];
+  const written = html
+    .replace(COMMENT, (comment) => `<!--${kept.push(comment) - 1}-->`)
+    .replace(pattern, () => {
+      done = true;
+      return tag;
+    })
+    .replace(/<!--(\d+)-->/g, (mark, index) => kept[Number(index)]);
+  return done
+    ? written
     : html.replace(/<\/head>/i, () => `  ${tag}\n  </head>`);
+};
 const meta = (key, name) =>
   new RegExp(`<meta\\b[^>]*\\b${key}="${name}"[^>]*>`, 'i');
 
@@ -574,7 +587,7 @@ const pageFile = (page, drawn) => {
       meta('property', 'og:image'),
       `<meta property="og:image" content="${escape(siteImage)}" />`,
     );
-    if (meta('name', 'twitter:image').test(html)) {
+    if (meta('name', 'twitter:image').test(html.replace(COMMENT, ''))) {
       html = setTag(
         html,
         meta('name', 'twitter:image'),
