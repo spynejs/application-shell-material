@@ -20,11 +20,14 @@ $color: map.get(map.get(material.$button, base), 'focus-indicator-color');
 
 @mixin styles {
   main#app {
+    // The list of what is left out is inside `:where()`, which weighs nothing. An
+    // id in a bare `:not()` gives the whole rule an id's weight, and then no
+    // component's own indicator outweighs it: a tab's, a menu item's, an
+    // accordion row's, a snackbar action's and a calendar day's are drawn inside
+    // the element, and this rule put them back outside, where a tab's is cut off
+    // by its row and a menu item's by its menu.
     :is(a, button, summary, [tabindex]):not(
-        .btn,
-        .page-card,
-        #menu-drawer *,
-        #stage-view
+        :where(.btn, .page-card, #menu-drawer *, #stage-view)
       ):focus-visible {
       outline: $thickness solid $color;
       outline-offset: $offset;

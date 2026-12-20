@@ -76,6 +76,18 @@ $between: 8px;
       cursor: pointer;
       -webkit-tap-highlight-color: transparent;
 
+      // What a finger touches is 48px tall, though the chip is drawn 32px: stable
+      // chips/internal/_shared.scss, .touch. It is the chip's own, so a press on
+      // it is a press on the chip, and on a filter chip's checkbox.
+      &::after {
+        position: absolute;
+        inset-block-start: 50%;
+        inset-inline: 0;
+        block-size: 48px;
+        transform: translateY(-50%);
+        content: '';
+      }
+
       .icon {
         inline-size: $icon;
         block-size: $icon;
